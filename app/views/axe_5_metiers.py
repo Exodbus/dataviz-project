@@ -1,9 +1,13 @@
 """Axe 5 : Métiers visés. Quels rôles utilisent quelles technologies, part de juniors."""
 
+import plotly.graph_objects as go
 import streamlit as st
 
-from so_ece.labels import sample_status
+from so_ece.analysis.axe5_metiers import carte, parts_par_role
+from so_ece.catalog import HOME_ITEMS
+from so_ece.labels import pct
 from ui_axis import header
+from ui_charts import MAIN
 from ui_components import population
 from ui_data import profiles_for
 
@@ -20,13 +24,35 @@ st.warning(
     icon=":material/info:",
 )
 df = profiles_for(f.level_year, f)
-counts = df["role_group"].value_counts().rename("Répondants").to_frame()
-counts["Statut"] = counts["Répondants"].map(sample_status)
-st.subheader(f"Profils data/IA par rôle ({f.level_year})")
-st.dataframe(counts, width="stretch")
-population(len(df), f.level_year, f.describe())
 
-# À faire sur la branche de l'axe :
-# - pour chaque rôle : part qui utilise SQL, DuckDB, Databricks SQL, Jupyter... (masquer sous 30)
-# - part de juniors (0-5 ans) par rôle
-# - pas de salaires : effectifs trop faibles en Europe (voir la note de cadrage)
+st.subheader(f"Technos par rôle ({f.level_year})")
+technos = [techno for _, _, techno, _ in HOME_ITEMS]
+choix = st.multiselect("Technos affichées", technos, default=technos, key="axe5_technos")
+parts, effectifs = carte(parts_par_role(df, [i for i in HOME_ITEMS if i[2] in choix]))
+if parts.empty:
+    st.info("Aucune case à afficher : choisissez au moins une techno, ou élargissez les filtres.")
+else:
+    fig = go.Figure(
+        go.Heatmap(
+            z=parts.values, x=list(parts.columns), y=list(parts.index),
+            zmin=0, zmax=100, colorscale=[[0, "white"], [1, MAIN]],
+            text=[[pct(v, 0) for v in ligne] for ligne in parts.values], texttemplate="%{text}",
+            hovertext=[
+                [f"{role} · {techno}<br>{pct(parts.loc[role, techno])} (n = {effectifs.loc[role, techno]})"
+                 for techno in parts.columns]
+                for role in parts.index
+            ],
+            hoverinfo="text", colorbar=dict(title="%"),
+        )
+    )
+    fig.update_layout(
+        height=45 * len(parts) + 140,
+        margin=dict(l=10, r=10, t=10, b=10),
+        yaxis=dict(autorange="reversed"),
+    )
+    st.plotly_chart(fig)
+    st.caption(
+        "Part des répondants à chaque question, dans chaque rôle. "
+        "« — » : moins de 30 répondants. Le n de chaque case est au survol."
+    )
+population(len(df), f.level_year, f.describe())
