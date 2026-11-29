@@ -50,6 +50,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
+| Axe 5 : Métiers visés | `so_ece/analysis/axe5_metiers.py` : `parts_par_role()`, `carte()`, `experience()`, `experience_par_role()` ; `app/views/axe_5_metiers.py` ; `tests/test_axe5_metiers.py` ; `notebooks/axe5_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
 
@@ -75,3 +76,8 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 - **Avertissements d'harmonisation :** `warnings_for()` lit les notes `warning:` de `data/harmonisation.csv` (Docker, tâches complexes).
 - **Tâches complexes :** `complex_good_share()` limite 2025 aux utilisateurs d'IA, car en 2026 la question ne leur est posée qu'à eux.
 - **Questions absentes d'une année :** les vues d'axes l'indiquent au lieu d'afficher un graphique vide.
+
+
+## Axe 5 : Métiers visés
+
+`so_ece/analysis/axe5_metiers.py` calcule, sans Streamlit, la part de chaque techno de l'accueil (`HOME_ITEMS`) dans chaque groupe de rôle, sur les répondants à la question (`parts_par_role()`), puis le tableau rôle × techno avec les cases sous 30 répondants vidées (`carte()`). `experience()` et `experience_par_role()` donnent la part de 5 ans d'expérience ou moins (tranche « 0-5 ans » du socle) et la médiane, sur ceux qui ont répondu. La page `app/views/axe_5_metiers.py` n'affiche que ces résultats. Son filtre propre, le choix des technos affichées, est un widget de la page (clé `axe5_technos` dans `st.session_state`) ; il n'est pas mis dans l'URL. Pas de salaires : en Europe, les effectifs par rôle sont trop faibles pour un salaire médian fiable.
