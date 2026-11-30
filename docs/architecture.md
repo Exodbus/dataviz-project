@@ -75,3 +75,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 - **Avertissements d'harmonisation :** `warnings_for()` lit les notes `warning:` de `data/harmonisation.csv` (Docker, tâches complexes).
 - **Tâches complexes :** `complex_good_share()` limite 2025 aux utilisateurs d'IA, car en 2026 la question ne leur est posée qu'à eux.
 - **Questions absentes d'une année :** les vues d'axes l'indiquent au lieu d'afficher un graphique vide.
+
+## Axe 3 : ML et LLM
+
+L'axe 3 répond à la question « quels modèles et quels outils d'ingénierie ML et LLM enseigner ? ». Les calculs sont dans `src/so_ece/analysis/axe3_ml_llm.py`, avec une fonction par vue : les fournisseurs de modèles utilisés (`LLMHaveWorkedWith`), l'apprentissage de l'IA et ses moyens (`LearnAI`, `LearnAIHow`), les frameworks d'agents (`AIOrchHaveWorkedWith`) et le suivi de modèles (`AIObsHaveWorkedWith`). La page `app/views/axe_3_ml_llm.py` ne fait qu'afficher ces résultats, en mettant les profils data/IA à côté des autres développeurs, avec la population sous chaque graphique. Seule la question sur les frameworks d'agents existe aussi en 2025 : l'évolution 2025 → 2026 n'est donc calculée que sur les outils proposés les deux années, avec l'intervalle à 95 % et le groupe de contrôle. Le suivi de modèles ne compte que 90 répondants en Europe et s'affiche avec un avertissement. Enfin, un encadré rappelle que scikit-learn et PyTorch ne figurent pas dans le questionnaire. Les tests sont dans `tests/test_axe3_ml_llm.py` et l'exploration dans `notebooks/axe3_exploration.ipynb`.
