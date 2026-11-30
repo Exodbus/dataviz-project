@@ -50,8 +50,27 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
+| Axe 4 · IA au quotidien | `so_ece/analysis/axe4_ia.py` : `VIEWS`, `view_table()`, `compare_groups()`, `usage_summary()`, `check_by_experience()`, `complex_evolution()`, `verification_gaps()` ; page `app/views/axe_4_ia_quotidien.py` ; tests `tests/test_axe4_ia.py` ; exploration `notebooks/axe4_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
+
+## Axe 4 · IA au quotidien
+
+Question de l'ECE : que faut-il apprendre pour bien utiliser l'IA ? Toutes les vues portent sur 2026
+(les questions n'existent pas en 2025), sauf les tâches complexes, comparées sur les deux années.
+
+- **Flux :** `ui_data.profiles_for(2026, f)` et `ui_data.other_devs(2026, f)` → `axe4_ia.view_table(clé, data, others)`
+  → un tableau par vue (part chez les profils data/IA, part chez les autres développeurs, écart, intervalle à 95 %)
+  → graphique en haltères dans la page, population des deux groupes dessous, tableau détaillé dans un volet.
+- **Vues** (dictionnaire `VIEWS`) : usage (`AISelect`), outils (`AICodeAgentHaveWorkedWith`), vérification (`AIWorkNext`),
+  confiance (`AITrust`), erreurs coûteuses (`Disruption`), contexte (`ContextWork`), plus `check_by_experience()`
+  (l'écart de vérification à expérience égale) et `complex_evolution()` (`AIComplex`, 2025 → 2026).
+- **Dénominateur :** les réponses sans information (« I don't use AI tools », « Other ») ne sont pas tracées mais restent
+  dans n. Les libellés sont traduits par `LABELS_FR` ; les noms d'outils restent en anglais.
+- **Rigueur :** vue masquée sous 30 profils data/IA, tranche d'expérience masquée sous 30, avertissement d'harmonisation
+  de `AIComplex` lu dans `data/harmonisation.csv`. Le bandeau « À retenir » est recalculé avec les filtres en cours.
+- **Lecture des tâches complexes :** la hausse 2025 → 2026 est la même chez les autres développeurs (+20,3 contre +21,3 points) :
+  la page le dit, c'est une tendance générale et pas un effet propre aux profils data.
 
 ## Ce qui est en cache, ce qui est en session
 
