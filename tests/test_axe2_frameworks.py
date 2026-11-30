@@ -5,6 +5,7 @@ import pandas as pd
 from so_ece.analysis.axe2_frameworks import (
     comparer_populations,
     evolution,
+    nouveaux_en_2026,
     outils_comparables,
     parts_outils,
 )
@@ -32,3 +33,8 @@ def test_pas_d_evolution_pour_un_outil_absent_en_2025():
     d26 = pd.DataFrame({COL: ["uv", "pip"]})
     assert outils_comparables(d25, ["pip", "uv", "Poetry"]) == ["pip", "Poetry"]
     assert list(evolution(d25, d26, ["pip", "uv"])["item"]) == ["pip"]
+
+
+def test_nouveaux_en_2026():
+    d25 = pd.DataFrame({COL: ["pip", "Poetry"]})
+    assert nouveaux_en_2026(d25, ["pip", "uv", "Conda"]) == ["uv", "Conda"]

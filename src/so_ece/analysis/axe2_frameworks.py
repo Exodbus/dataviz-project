@@ -61,3 +61,9 @@ def evolution(d25: pd.DataFrame, d26: pd.DataFrame, outils: list[str],
 def jupyter(d25: pd.DataFrame, d26: pd.DataFrame) -> pd.Series:
     """La ligne de Jupyter : part en 2025 et 2026, écart, marge et significativité."""
     return compare_items(d25, d26, COLONNE_EDITEURS, [JUPYTER]).iloc[0]
+
+
+def nouveaux_en_2026(d25: pd.DataFrame, outils: list[str], colonne: str = COLONNE_OUTILS) -> list[str]:
+    """Les outils qui n'étaient pas proposés en 2025 (uv, Conda) : on ne peut pas suivre leur évolution."""
+    comparables = outils_comparables(d25, outils, colonne)
+    return [o for o in outils if o not in comparables]
