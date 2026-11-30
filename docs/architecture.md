@@ -52,6 +52,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
+| Axe 2 : Data Frameworks | `so_ece/analysis/axe2_frameworks.py` : `parts_outils()`, `comparer_populations()`, `evolution()`, `outils_comparables()`, `nouveaux_en_2026()`, `jupyter()` ; `app/views/axe_2_data_frameworks.py` ; `tests/test_axe2_frameworks.py` ; `notebooks/axe2_exploration.ipynb` |
 
 ## Ce qui est en cache, ce qui est en session
 
@@ -64,6 +65,22 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | `st.session_state` | `filtres` : les filtres en cours (`ui_filters.current_filters()`) | La navigation entre pages repart d'une URL vide : les filtres sont relus en session puis réécrits dans l'URL |
 | `st.session_state` | `fiche_ouverte` : dernière fiche technologie ouverte | Évite que la fiche se rouvre à chaque rerun tant que la sélection ne change pas |
 | `lru_cache` (hors Streamlit) | Tables de référence (`europe.csv`, `roles.csv`, `harmonisation.csv`) | Lues une fois par processus |
+
+## Axe 2 : Data Frameworks
+
+Les calculs sont dans `so_ece/analysis/axe2_frameworks.py`, sans Streamlit. Les outils de `CloudPlatHaveWorkedWith` y sont rangés en trois groupes (`GROUPES`) : cloud, conteneurs et outillage Python.
+
+- `parts_outils()` donne la part de chaque outil, calculée sur ceux qui ont répondu à la question.
+- `comparer_populations()` met côte à côte les profils data/IA et les autres développeurs, la même année.
+- `evolution()` compare 2025 et 2026 avec la marge à 95 % de `compare_items()`, seulement pour les outils déjà proposés en 2025 (`outils_comparables()`).
+- `nouveaux_en_2026()` liste les outils absents en 2025, comme uv et Conda. La page affiche un message pour eux, au lieu d'une fausse hausse depuis 0 %.
+- `jupyter()` suit Jupyter dans `DevIDEHaveWorkedWith`.
+
+La page `app/views/axe_2_data_frameworks.py` affiche ces résultats dans trois onglets : le constat (uv et Conda chez les profils data et chez les autres développeurs), l'exploration du groupe choisi, et les données avec les n.
+
+Ses deux filtres, le groupe d'outils et les outils affichés, restent sur la page et ne vont pas dans l'URL. Leur clé contient un compteur gardé dans `st.session_state` (`axe2_version`) : le bouton « Réinitialiser » l'augmente, et les filtres reviennent à leur valeur de départ.
+
+L'avertissement sur Docker vient de `warnings_for()`. Spark, Airflow, Kafka et dbt ne sont pas dans le questionnaire, la page le dit.
 
 ## Règles de rigueur dans le code
 
