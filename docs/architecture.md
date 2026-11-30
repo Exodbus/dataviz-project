@@ -50,6 +50,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
+| Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
 
@@ -75,3 +76,16 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 - **Avertissements d'harmonisation :** `warnings_for()` lit les notes `warning:` de `data/harmonisation.csv` (Docker, tâches complexes).
 - **Tâches complexes :** `complex_good_share()` limite 2025 aux utilisateurs d'IA, car en 2026 la question ne leur est posée qu'à eux.
 - **Questions absentes d'une année :** les vues d'axes l'indiquent au lieu d'afficher un graphique vide.
+
+## Axe 1 : Advanced Data (SQL)
+
+Quatre fichiers, sur la branche `axis-1` :
+
+- `notebooks/axe1_exploration.ipynb` : l'exploration, en matplotlib comme en cours. Effectifs, taux de réponse à la question sur les bases, comparaison data/IA contre autres devs, et vérification au niveau Monde.
+- `src/so_ece/analysis/axe1_sql.py` : les calculs gardés pour l'app, sans Streamlit. Les deux familles de bases (`TRANSACTIONAL`, `ANALYTICAL`), la marge `margin()`, le verdict d'un écart `verdict()`, l'indicateur `analytical_share()` (au moins une base analytique) et un tableau par vue : `compare_populations()`, `used_vs_wanted()`, `evolution()`.
+- `tests/test_axe1_sql.py` : vérifie la marge, la correspondance exacte (« Databricks » ne compte pas comme « Databricks SQL »), les non-réponses hors dénominateur, le seuil de 30 citations et les verdicts.
+- `app/views/axe_1_advanced_data.py` : la page. Elle ne calcule rien ; elle dessine les tableaux du module en dot plot Plotly (fonction `dumbbell()` de la page) et met la population sous chaque vue.
+
+Deux règles diffèrent du socle. La marge suit la règle du cours, 2 × √(p(1−p)/n), donc 2 et pas 1,96. Et un écart n'est retenu que si les deux intervalles ne se chevauchent pas : c'est plus strict que l'intervalle sur la différence de `compare.py`. Une base citée par moins de 30 profils data/IA n'est pas interprétée (en Europe : Clickhouse et Amazon Redshift).
+
+La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
