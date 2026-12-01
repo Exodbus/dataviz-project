@@ -50,8 +50,10 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
+| Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
+| Axe 2 : Data Frameworks | `so_ece/analysis/axe2_frameworks.py` : `parts_outils()`, `comparer_populations()`, `evolution()`, `outils_comparables()`, `nouveaux_en_2026()`, `jupyter()` ; `app/views/axe_2_data_frameworks.py` ; `tests/test_axe2_frameworks.py` ; `notebooks/axe2_exploration.ipynb` |
 
 ## Ce qui est en cache, ce qui est en session
 
@@ -65,6 +67,22 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | `st.session_state` | `fiche_ouverte` : dernière fiche technologie ouverte | Évite que la fiche se rouvre à chaque rerun tant que la sélection ne change pas |
 | `lru_cache` (hors Streamlit) | Tables de référence (`europe.csv`, `roles.csv`, `harmonisation.csv`) | Lues une fois par processus |
 
+## Axe 2 : Data Frameworks
+
+Les calculs sont dans `so_ece/analysis/axe2_frameworks.py`, sans Streamlit. Les outils de `CloudPlatHaveWorkedWith` y sont rangés en trois groupes (`GROUPES`) : cloud, conteneurs et outillage Python.
+
+- `parts_outils()` donne la part de chaque outil, calculée sur ceux qui ont répondu à la question.
+- `comparer_populations()` met côte à côte les profils data/IA et les autres développeurs, la même année.
+- `evolution()` compare 2025 et 2026 avec la marge à 95 % de `compare_items()`, seulement pour les outils déjà proposés en 2025 (`outils_comparables()`).
+- `nouveaux_en_2026()` liste les outils absents en 2025, comme uv et Conda. La page affiche un message pour eux, au lieu d'une fausse hausse depuis 0 %.
+- `jupyter()` suit Jupyter dans `DevIDEHaveWorkedWith`.
+
+La page `app/views/axe_2_data_frameworks.py` affiche ces résultats dans trois onglets : le constat (uv et Conda chez les profils data et chez les autres développeurs), l'exploration du groupe choisi, et les données avec les n.
+
+Ses deux filtres, le groupe d'outils et les outils affichés, restent sur la page et ne vont pas dans l'URL. Leur clé contient un compteur gardé dans `st.session_state` (`axe2_version`) : le bouton « Réinitialiser » l'augmente, et les filtres reviennent à leur valeur de départ.
+
+L'avertissement sur Docker vient de `warnings_for()`. Spark, Airflow, Kafka et dbt ne sont pas dans le questionnaire, la page le dit.
+
 ## Règles de rigueur dans le code
 
 - **Population sous chaque chiffre :** `population()` affiche n, année, population, région et le rappel « répondants volontaires ».
@@ -76,6 +94,28 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 - **Tâches complexes :** `complex_good_share()` limite 2025 aux utilisateurs d'IA, car en 2026 la question ne leur est posée qu'à eux.
 - **Questions absentes d'une année :** les vues d'axes l'indiquent au lieu d'afficher un graphique vide.
 
+## Axe 1 : Advanced Data (SQL)
+
+Quatre fichiers, sur la branche `axis-1` :
+
+- `notebooks/axe1_exploration.ipynb` : l'exploration, en matplotlib comme en cours. Effectifs, taux de réponse à la question sur les bases, comparaison data/IA contre autres devs, et vérification au niveau Monde.
+- `src/so_ece/analysis/axe1_sql.py` : les calculs gardés pour l'app, sans Streamlit. Les deux familles de bases (`TRANSACTIONAL`, `ANALYTICAL`), la marge `margin()`, le verdict d'un écart `verdict()`, l'indicateur `analytical_share()` (au moins une base analytique) et un tableau par vue : `compare_populations()`, `used_vs_wanted()`, `evolution()`.
+- `tests/test_axe1_sql.py` : vérifie la marge, la correspondance exacte (« Databricks » ne compte pas comme « Databricks SQL »), les non-réponses hors dénominateur, le seuil de 30 citations et les verdicts.
+- `app/views/axe_1_advanced_data.py` : la page. Elle ne calcule rien ; elle dessine les tableaux du module en dot plot Plotly (fonction `dumbbell()` de la page) et met la population sous chaque vue.
+
+Deux règles diffèrent du socle. La marge suit la règle du cours, 2 × √(p(1−p)/n), donc 2 et pas 1,96. Et un écart n'est retenu que si les deux intervalles ne se chevauchent pas : c'est plus strict que l'intervalle sur la différence de `compare.py`. Une base citée par moins de 30 profils data/IA n'est pas interprétée (en Europe : Clickhouse et Amazon Redshift).
+
+La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
+
 ## Axe 3 : ML et LLM
 
-L'axe 3 répond à la question « quels modèles et quels outils d'ingénierie ML et LLM enseigner ? ». Les calculs sont dans `src/so_ece/analysis/axe3_ml_llm.py`, avec une fonction par vue : les fournisseurs de modèles utilisés (`LLMHaveWorkedWith`), l'apprentissage de l'IA et ses moyens (`LearnAI`, `LearnAIHow`), les frameworks d'agents (`AIOrchHaveWorkedWith`) et le suivi de modèles (`AIObsHaveWorkedWith`). La page `app/views/axe_3_ml_llm.py` ne fait qu'afficher ces résultats, en mettant les profils data/IA à côté des autres développeurs, avec la population sous chaque graphique. Seule la question sur les frameworks d'agents existe aussi en 2025 : l'évolution 2025 → 2026 n'est donc calculée que sur les outils proposés les deux années, avec l'intervalle à 95 % et le groupe de contrôle. Le suivi de modèles ne compte que 90 répondants en Europe et s'affiche avec un avertissement. Enfin, un encadré rappelle que scikit-learn et PyTorch ne figurent pas dans le questionnaire. Les tests sont dans `tests/test_axe3_ml_llm.py` et l'exploration dans `notebooks/axe3_exploration.ipynb`.
+Quatre fichiers, sur la branche `axis-3` :
+
+- `notebooks/axe3_exploration.ipynb` : l'exploration. Questions présentes chaque année, fournisseurs de modèles, apprentissage de l'IA, frameworks d'agents et suivi de modèles, avec les chiffres attendus de la note de cadrage à côté de chaque résultat.
+- `src/so_ece/analysis/axe3_ml_llm.py` : les calculs gardés pour l'app, sans Streamlit. Un tableau par vue : `models_used()`, `learn_ai_how()`, `agent_frameworks()`, `model_tracking()` ; l'indicateur `learned_ai_share()` (toutes les réponses « Yes » à `LearnAI`) et son résumé `learning_summary()` ; l'évolution `agent_frameworks_evolution()`, avec le groupe de contrôle.
+- `tests/test_axe3_ml_llm.py` : vérifie la correspondance exacte, les non-réponses hors dénominateur, le comptage des « Yes », la population vide, et que l'évolution ignore les outils proposés une seule année.
+- `app/views/axe_3_ml_llm.py` : la page. Elle ne calcule rien ; elle affiche les profils data/IA à côté des autres développeurs (`grouped_shares()`, `kpi()`, `evolution_figure()`) et met la population sous chaque vue. L'encadré « Argument pour l'école » est calculé, pas écrit en dur.
+
+Seule la question sur les frameworks d'agents existe en 2025 (`AIAgentOrchestration`, renommée par `data/harmonisation.csv`). Les listes de choix ayant changé, l'évolution ne porte que sur les 7 outils proposés les deux années (`ORCH_BOTH_YEARS`), avec l'intervalle sur la différence de `compare.py`. Le suivi de modèles (n = 90 en Europe) s'affiche avec un avertissement, et un encadré rappelle que scikit-learn et PyTorch ne figurent pas dans le questionnaire.
+
+La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
