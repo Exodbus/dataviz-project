@@ -1,4 +1,4 @@
-"""Lecture des fichiers bruts : seulement les colonnes utiles à l'app."""
+"""Reading the raw files: only the columns the app needs."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import pandas as pd
 
 from .paths import RAW_FILES
 
-# Colonnes lues, sous leur nom d'origine dans chaque fichier
+# Columns read, under their original name in each file
 COLUMNS = {
     2026: [
         "ResponseId", "Country", "Role", "WorkExp",
@@ -31,10 +31,10 @@ COLUMNS = {
 
 
 def read_raw(year: int) -> pd.DataFrame:
-    """Lit le fichier brut d'une année. Lance une erreur claire s'il n'a pas été téléchargé."""
+    """Reads the raw file of one year. Raises a clear error if it has not been downloaded."""
     path = RAW_FILES[year]
     if not path.exists():
         raise FileNotFoundError(
-            f"{path} est introuvable. Lancez d'abord : uv run python scripts/download.py"
+            f"{path} not found. Run first: uv run python scripts/download.py"
         )
     return pd.read_csv(path, usecols=COLUMNS[year], low_memory=False)

@@ -1,7 +1,7 @@
-"""Définition de la population : région, groupe de rôle, tranche d'expérience.
+"""Population definition: region, role group, experience band.
 
-Population de l'app : les profils data et IA (rôle déclaré, data/roles.csv),
-comparés aux autres développeurs. Europe = UE à 27, Royaume-Uni, Suisse, Norvège, Islande
+Population of the app: data and AI profiles (declared role, data/roles.csv),
+compared with other developers. Europe = EU-27, United Kingdom, Switzerland, Norway, Iceland
 (data/europe.csv).
 """
 
@@ -14,9 +14,9 @@ import pandas as pd
 
 from .paths import DATA_DIR
 
-AUTRES = "Autres développeurs"
-EXP_BANDS = ["0-5 ans", "6-10 ans", "Plus de 10 ans"]
-REGIONS = ["Europe", "Monde"]
+OTHERS = "Other developers"
+EXP_BANDS = ["0-5 years", "6-10 years", "Over 10 years"]
+REGIONS = ["Europe", "World"]
 COMPARE = "2025 → 2026"
 PERIODS = ["2026", "2025", COMPARE]
 
@@ -29,7 +29,7 @@ def europe_countries() -> frozenset[str]:
 @lru_cache(maxsize=1)
 def role_groups() -> dict[str, str]:
     t = pd.read_csv(DATA_DIR / "roles.csv")
-    return dict(zip(t["role"], t["groupe"]))
+    return dict(zip(t["role"], t["group"]))
 
 
 def data_groups() -> list[str]:
@@ -40,7 +40,7 @@ def add_population_columns(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out["is_europe"] = out["Country"].isin(europe_countries())
     groups = role_groups()
-    out["role_group"] = out["Role"].map(lambda r: groups.get(r, AUTRES) if isinstance(r, str) else None)
+    out["role_group"] = out["Role"].map(lambda r: groups.get(r, OTHERS) if isinstance(r, str) else None)
     out["is_data"] = out["Role"].isin(groups.keys())
     exp = pd.to_numeric(out["WorkExp"], errors="coerce")
     out["work_exp"] = exp
@@ -51,10 +51,10 @@ def add_population_columns(df: pd.DataFrame) -> pd.DataFrame:
 @dataclass(frozen=True)
 class Filters:
     region: str = "Europe"
-    groups: tuple[str, ...] = field(default_factory=tuple)  # vide = tous les profils data/IA
-    exp_bands: tuple[str, ...] = field(default_factory=tuple)  # vide = toutes les expériences
-    period: str = COMPARE  # "2026", "2025" ou "2025 → 2026"
-    others: bool = True  # afficher aussi les autres développeurs (groupe de comparaison)
+    groups: tuple[str, ...] = field(default_factory=tuple)  # empty = every data/AI profile
+    exp_bands: tuple[str, ...] = field(default_factory=tuple)  # empty = every experience level
+    period: str = COMPARE  # "2026", "2025" or "2025 → 2026"
+    others: bool = True  # also show other developers (comparison group)
 
     @property
     def compare(self) -> bool:
@@ -62,7 +62,7 @@ class Filters:
 
     @property
     def level_year(self) -> int:
-        """Année des niveaux affichés : 2026 en mode comparaison, sinon l'année choisie."""
+        """Year of the levels shown: 2026 in comparison mode, otherwise the chosen year."""
         return 2026 if self.compare else int(self.period)
 
     @property
@@ -70,7 +70,7 @@ class Filters:
         return (2025, 2026) if self.compare else (int(self.period),)
 
     def describe(self) -> str:
-        who = ", ".join(self.groups) if self.groups else "profils data/IA"
+        who = ", ".join(self.groups) if self.groups else "data/AI profiles"
         exp = f" · {', '.join(self.exp_bands)}" if self.exp_bands else ""
         return f"{who}{exp} · {self.region}"
 
@@ -90,9 +90,9 @@ def select_data_profiles(df: pd.DataFrame, f: Filters) -> pd.DataFrame:
 
 
 def select_other_devs(df: pd.DataFrame, f: Filters) -> pd.DataFrame:
-    """Groupe de comparaison : les autres développeurs de la même région et de la même expérience."""
+    """Comparison group: other developers from the same region with the same experience."""
     out = apply_region(df, f.region)
-    out = out[out["role_group"] == AUTRES]
+    out = out[out["role_group"] == OTHERS]
     if f.exp_bands:
         out = out[out["exp_band"].isin(f.exp_bands)]
     return out

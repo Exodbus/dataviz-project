@@ -1,20 +1,20 @@
-"""Briques d'affichage communes : population sous chaque chiffre, avertissements, indicateurs."""
+"""Shared display blocks: population under every number, warnings, indicators."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from so_ece.labels import pct, population_label, sample_status
+from so_ece.labels import HIDDEN, WARNING, pct, population_label, sample_status
 
 
 def population(n: int, year: int | str, who: str) -> None:
-    """À appeler sous chaque chiffre ou graphique : n, année, population, volontaires."""
+    """Call under every number or chart: n, year, population, volunteers."""
     st.caption(population_label(n, year, who))
     status = sample_status(n)
-    if status == "avertissement":
-        st.caption(":orange[:material/warning: Moins de 100 répondants : à interpréter avec prudence.]")
-    elif status == "masqué":
-        st.caption(":red[:material/visibility_off: Moins de 30 répondants : chiffre masqué.]")
+    if status == WARNING:
+        st.caption(":orange[:material/warning: Fewer than 100 respondents: interpret with caution.]")
+    elif status == HIDDEN:
+        st.caption(":red[:material/visibility_off: Fewer than 30 respondents: figure hidden.]")
 
 
 def harmonisation_warnings(notes: list[str]) -> None:
@@ -23,8 +23,8 @@ def harmonisation_warnings(notes: list[str]) -> None:
 
 
 def kpi(label: str, value: float, n: int, year: int | str, who: str, help: str | None = None) -> None:
-    """Indicateur avec sa population ; masqué sous 30 répondants."""
+    """Indicator with its population; hidden below 30 respondents."""
     with st.container(border=True):
-        shown = pct(value) if sample_status(n) != "masqué" else "—"
+        shown = pct(value) if sample_status(n) != HIDDEN else "—"
         st.metric(label, shown, help=help)
         population(n, year, who)
