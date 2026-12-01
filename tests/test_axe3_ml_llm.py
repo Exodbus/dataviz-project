@@ -8,9 +8,12 @@ from so_ece.analysis.axe3_ml_llm import (
     agent_frameworks_evolution,
     learn_ai_how,
     learned_ai_share,
+    learned_vs_others,
     learning_summary,
     model_tracking,
     models_used,
+    several_answers_share,
+    significant_changes,
 )
 
 
@@ -78,3 +81,23 @@ def test_evolution_limited_to_tools_of_both_years():
     lc = cmp.set_index("item").loc["LangChain"]
     assert lc["diff"] == 50 and lc["significant"] and lc["reading"] == "Significant change"
     assert lc["o_diff"] == 0 and lc["o_n_a"] == 100  # stable control group
+
+
+def test_several_answers_share():
+    df = pd.DataFrame({"LLMHaveWorkedWith": ["OpenAI;Anthropic", "OpenAI", "OpenAI;Google AI;Mistral", None]})
+    p, n = several_answers_share(df, "LLMHaveWorkedWith")
+    assert n == 3 and math.isclose(p, 200 / 3)
+
+
+def test_learned_vs_others_gap_and_significance():
+    data = pd.DataFrame({"LearnAI": ["Yes, at work"] * 90 + ["No"] * 10})
+    others = pd.DataFrame({"LearnAI": ["Yes, at work"] * 500 + ["No"] * 500})
+    r = learned_vs_others(data, others)
+    assert r["share"] == 90 and r["o_share"] == 50 and r["gap"] == 40 and r["significant"]
+    same = learned_vs_others(others, others)
+    assert same["gap"] == 0 and not same["significant"]
+
+
+def test_significant_changes_biggest_first():
+    evo = pd.DataFrame({"item": ["A", "B", "C"], "diff": [2.0, -9.0, 5.0], "significant": [False, True, True]})
+    assert significant_changes(evo) == ["B", "C"]
