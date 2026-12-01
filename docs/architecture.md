@@ -54,6 +54,7 @@ app/views/*.py             display: indicators, charts, tables, with the populat
 | Axis 2: Data Frameworks | `so_ece/analysis/axe2_frameworks.py`: `parts_outils()`, `comparer_populations()`, `evolution()`, `outils_comparables()`, `nouveaux_en_2026()`, `jupyter()`; `app/views/axe_2_data_frameworks.py`; `tests/test_axe2_frameworks.py`; `notebooks/axe2_exploration.ipynb` |
 | Axis 3: ML and LLM | `so_ece/analysis/axe3_ml_llm.py`: `models_used()`, `learned_ai_share()`, `learn_ai_how()`, `learning_summary()`, `agent_frameworks()`, `agent_frameworks_evolution()`, `model_tracking()`; `app/views/axe_3_ml_llm.py`; `tests/test_axe3_ml_llm.py`; `notebooks/axe3_exploration.ipynb` |
 | Axis 4: AI in everyday work | `so_ece/analysis/axe4_ia.py`: `VIEWS`, `view_table()`, `compare_groups()`, `usage_summary()`, `check_by_experience()`, `complex_evolution()`, `verification_gaps()`; `app/views/axe_4_ia_quotidien.py`; `tests/test_axe4_ia.py`; `notebooks/axe4_exploration.ipynb` |
+| Axis 5: Target jobs | `so_ece/analysis/axe5_metiers.py`: `parts_par_role()`, `carte()`, `experience()`, `experience_par_role()`; `app/views/axe_5_metiers.py`; `tests/test_axe5_metiers.py`; `notebooks/axe5_exploration.ipynb` |
 | Exploration | `notebooks/` (one notebook per axis) |
 | Check of the scoping note figures | `scripts/figures_note.py` |
 
@@ -130,3 +131,8 @@ ECE question: what must be learned to use AI well? All the views cover 2026
   for `AIComplex` read from `data/harmonisation.csv`. The "Key takeaways" banner is recomputed with the current filters.
 - **Reading complex tasks:** the 2025 → 2026 rise is the same among other developers (+20.3 against +21.3 points):
   the page says so, it is a general trend and not an effect specific to data profiles.
+
+
+## Axis 5: Target jobs
+
+`so_ece/analysis/axe5_metiers.py` computes, without Streamlit, the share of each home page technology (`HOME_ITEMS`) in each role group, among those who answered the question (`parts_par_role()`), then the role × technology table with the cells under 30 respondents emptied (`carte()`). `experience()` and `experience_par_role()` give the share with 5 years of experience or less (the foundation's first band, `EXP_BANDS[0]`) and the median, among those who answered. The page `app/views/axe_5_metiers.py` only displays these results. Its own filter, the technologies shown, is a page widget (key `axe5_technos` in `st.session_state`), not stored in the URL. No salaries: in Europe, the numbers per role are too small for a reliable median salary.
