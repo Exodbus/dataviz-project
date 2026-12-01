@@ -3,38 +3,38 @@ import math
 import pandas as pd
 
 from so_ece.analysis.axe2_frameworks import (
-    comparer_populations,
+    comparable_tools,
+    compare_populations,
     evolution,
-    nouveaux_en_2026,
-    outils_comparables,
-    parts_outils,
+    new_in_2026,
+    tool_shares,
 )
 
 COL = "CloudPlatHaveWorkedWith"
 
 
-def test_parts_outils_trie_et_garde_le_bon_n():
+def test_tool_shares_sorted_with_right_n():
     df = pd.DataFrame({COL: ["uv;pip", "pip", "Conda", None]})
-    t = parts_outils(df, ["uv", "pip", "Conda"])
-    assert list(t["outil"]) == ["pip", "uv", "Conda"]  # du plus utilisé au moins utilisé
-    assert t["n"].eq(3).all()  # la non-réponse ne compte pas
-    assert math.isclose(t.loc[0, "part"], 200 / 3)
+    t = tool_shares(df, ["uv", "pip", "Conda"])
+    assert list(t["tool"]) == ["pip", "uv", "Conda"]  # most used first
+    assert t["n"].eq(3).all()  # a missing answer does not count
+    assert math.isclose(t.loc[0, "share"], 200 / 3)
 
 
-def test_comparer_populations_ecart():
+def test_compare_populations_gap():
     data = pd.DataFrame({COL: ["uv", "uv", "pip", "pip"]})
-    autres = pd.DataFrame({COL: ["uv", "pip", "pip", "pip"]})
-    t = comparer_populations(data, autres, ["uv"]).iloc[0]
-    assert t["part_data"] == 50 and t["part_autres"] == 25 and t["ecart"] == 25
+    others = pd.DataFrame({COL: ["uv", "pip", "pip", "pip"]})
+    t = compare_populations(data, others, ["uv"]).iloc[0]
+    assert t["share_data"] == 50 and t["share_others"] == 25 and t["gap"] == 25
 
 
-def test_pas_d_evolution_pour_un_outil_absent_en_2025():
+def test_no_trend_for_a_tool_missing_in_2025():
     d25 = pd.DataFrame({COL: ["pip", "pip;Poetry"]})
     d26 = pd.DataFrame({COL: ["uv", "pip"]})
-    assert outils_comparables(d25, ["pip", "uv", "Poetry"]) == ["pip", "Poetry"]
+    assert comparable_tools(d25, ["pip", "uv", "Poetry"]) == ["pip", "Poetry"]
     assert list(evolution(d25, d26, ["pip", "uv"])["item"]) == ["pip"]
 
 
-def test_nouveaux_en_2026():
+def test_new_in_2026():
     d25 = pd.DataFrame({COL: ["pip", "Poetry"]})
-    assert nouveaux_en_2026(d25, ["pip", "uv", "Conda"]) == ["uv", "Conda"]
+    assert new_in_2026(d25, ["pip", "uv", "Conda"]) == ["uv", "Conda"]
