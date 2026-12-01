@@ -106,3 +106,16 @@ Quatre fichiers, sur la branche `axis-1` :
 Deux règles diffèrent du socle. La marge suit la règle du cours, 2 × √(p(1−p)/n), donc 2 et pas 1,96. Et un écart n'est retenu que si les deux intervalles ne se chevauchent pas : c'est plus strict que l'intervalle sur la différence de `compare.py`. Une base citée par moins de 30 profils data/IA n'est pas interprétée (en Europe : Clickhouse et Amazon Redshift).
 
 La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
+
+## Axe 3 : ML et LLM
+
+Quatre fichiers, sur la branche `axis-3` :
+
+- `notebooks/axe3_exploration.ipynb` : l'exploration. Questions présentes chaque année, fournisseurs de modèles, apprentissage de l'IA, frameworks d'agents et suivi de modèles, avec les chiffres attendus de la note de cadrage à côté de chaque résultat.
+- `src/so_ece/analysis/axe3_ml_llm.py` : les calculs gardés pour l'app, sans Streamlit. Un tableau par vue : `models_used()`, `learn_ai_how()`, `agent_frameworks()`, `model_tracking()` ; l'indicateur `learned_ai_share()` (toutes les réponses « Yes » à `LearnAI`) et son résumé `learning_summary()` ; l'évolution `agent_frameworks_evolution()`, avec le groupe de contrôle.
+- `tests/test_axe3_ml_llm.py` : vérifie la correspondance exacte, les non-réponses hors dénominateur, le comptage des « Yes », la population vide, et que l'évolution ignore les outils proposés une seule année.
+- `app/views/axe_3_ml_llm.py` : la page. Elle ne calcule rien ; elle affiche les profils data/IA à côté des autres développeurs (`grouped_shares()`, `kpi()`, `evolution_figure()`) et met la population sous chaque vue. L'encadré « Argument pour l'école » est calculé, pas écrit en dur.
+
+Seule la question sur les frameworks d'agents existe en 2025 (`AIAgentOrchestration`, renommée par `data/harmonisation.csv`). Les listes de choix ayant changé, l'évolution ne porte que sur les 7 outils proposés les deux années (`ORCH_BOTH_YEARS`), avec l'intervalle sur la différence de `compare.py`. Le suivi de modèles (n = 90 en Europe) s'affiche avec un avertissement, et un encadré rappelle que scikit-learn et PyTorch ne figurent pas dans le questionnaire.
+
+La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
