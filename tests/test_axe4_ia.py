@@ -1,4 +1,4 @@
-"""Tests de l'axe 4 « IA au quotidien » (so_ece/analysis/axe4_ia.py), sur de petites données inventées."""
+"""Tests of axis 4 "AI in everyday work" (so_ece/analysis/axe4_ia.py), on small made-up data."""
 
 import pandas as pd
 
@@ -6,7 +6,7 @@ from so_ece.analysis import axe4_ia as A
 
 
 def _people(n: int, check: int, exp_band: str = "0-5 years", year: int = 2026) -> pd.DataFrame:
-    """`n` répondants, dont `check` comparent la réponse de l'IA au code existant."""
+    """`n` respondents, `check` of whom compare the AI answer with the existing code."""
     work_next = ["Run it locally;Compare against codebase context"] * check + ["Run it locally;Use as-is"] * (n - check)
     return pd.DataFrame({
         "AIWorkNext": work_next,
@@ -23,7 +23,7 @@ def test_ecart_et_significativite():
     r = t.loc[A.KEY_CHECK]
     assert round(r["share_data"], 1) == 57.5 and round(r["share_others"], 1) == 67.0
     assert round(r["diff"], 1) == -9.5 and r["significant"]
-    assert r["label"] == "La comparer au code existant"
+    assert r["label"] == "Compare it with the existing code"
     assert r["n_data"] == 400 and r["n_others"] == 4000
 
 
@@ -33,7 +33,7 @@ def test_petit_ecart_dans_la_marge():
 
 
 def test_reponses_ecartees_et_denominateur():
-    """« Je n'utilise pas l'IA » n'est pas une barre, mais reste dans le dénominateur."""
+    """'I don't use AI' is not a bar, but it stays in the denominator."""
     data = _people(10, 5)
     t = A.view_table("usage", data, data)
     assert "I don’t use AI tools" not in set(t["item"])
@@ -53,7 +53,7 @@ def test_ecart_a_experience_egale():
     t = A.check_by_experience(data, others).set_index("band")
     assert list(t.index) == ["0-5 years", "6-10 years", "Over 10 years"]
     assert t.loc["0-5 years", "share_data"] == 50.0 and t.loc["0-5 years", "significant"]
-    assert t.loc["6-10 years", "n_data"] == 0  # tranche vide : la page la masque (n < 30)
+    assert t.loc["6-10 years", "n_data"] == 0  # empty band: the page hides it (n < 30)
 
 
 def test_taches_complexes_limitees_aux_utilisateurs_en_2025():
@@ -68,8 +68,8 @@ def test_taches_complexes_limitees_aux_utilisateurs_en_2025():
         "year": [2026, 2026],
     })
     ev = A.complex_evolution(d25, d26, d25, d26).set_index("group")
-    r = ev.loc["Profils data/IA"]
-    assert r["share_2025"] == 100.0 and r["n_2025"] == 1  # le non-utilisateur de 2025 est écarté
+    r = ev.loc["Data/AI profiles"]
+    assert r["share_2025"] == 100.0 and r["n_2025"] == 1  # the 2025 non-user is left out
     assert r["share_2026"] == 50.0 and r["n_2026"] == 2
 
 
@@ -78,10 +78,8 @@ def test_verification_gaps_ne_garde_que_les_retards_significatifs():
     assert list(A.verification_gaps(t)["label"]) == ["a"]
 
 
-def test_toutes_les_reponses_traduites():
-    """Chaque réponse des questions de l'axe (hors noms d'outils) a un libellé français."""
-    for key in ("usage", "verification", "confiance", "erreurs", "contexte"):
-        column, exclude = A.VIEWS[key]
-        assert column
-    assert A.label_fr("Claude Code") == "Claude Code"  # les noms d'outils restent tels quels
-    assert A.label_fr("Plausible but wrong code") == "Code plausible mais faux"
+def test_libelles_anglais():
+    """Answers get a short English label; tool names are kept as they are."""
+    assert A.label("Claude Code") == "Claude Code"
+    assert A.label("Hard-to-review generated code") == "Generated code hard to review"
+    assert A.label("Compare against codebase context") == "Compare it with the existing code"
