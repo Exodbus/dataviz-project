@@ -18,14 +18,13 @@ from so_ece.analysis.axe2_frameworks import (
     tool_shares,
 )
 from so_ece.harmonise import warnings_for
-from so_ece.labels import delta, pct, points, sample_status
+from so_ece.labels import HIDDEN, delta, pct, points, sample_status
 from ui_axis import header
 from ui_charts import MAIN, grouped_shares
 from ui_components import harmonisation_warnings, kpi, population
 from ui_data import other_devs, profiles_for
 
 GREY = "#BDB7AC"
-HIDDEN = "masqué"  # value returned by labels.sample_status() under 30 respondents
 
 f = header(
     "2. Data Frameworks",
@@ -38,7 +37,7 @@ year = f.level_year
 data = profiles_for(year, f)
 others = other_devs(year, f) if f.others else None
 data25, data26 = profiles_for(2025, f), profiles_for(2026, f)
-who_others = f"autres développeurs · {f.region}"
+who_others = f"other developers · {f.region}"
 
 # Filters of the axis. The counter in the key is used by the Reset button.
 if "axis2_version" not in st.session_state:
@@ -159,7 +158,7 @@ with explore:
                             "2025": evo["share_a"].map(pct),
                             "2026": evo["share_b"].map(pct),
                             "Gap": evo["diff"].map(points),
-                            "Margin (95%)": evo["ci"].map(lambda x: f"± {x:.1f}".replace(".", ",")),
+                            "Margin (95%)": evo["ci"].map(lambda x: f"± {x:.1f}"),
                             "Reading": [
                                 "wording changed, see the warning" if warnings_for(TOOLS, t)
                                 else ("real change" if sig else "within the margin")
@@ -179,7 +178,7 @@ with explore:
             st.warning("Fewer than 30 respondents in one of the two years: hidden.")
         else:
             reading = "real change" if j["significant"] else "within the margin"
-            margin = f"{j['ci']:.1f}".replace(".", ",")
+            margin = f"{j['ci']:.1f}"
             st.markdown(f"Jupyter goes from **{pct(j['share_a'])}** in 2025 to **{pct(j['share_b'])}** in 2026 "
                         f"({points(j['diff'])}, margin ± {margin} pt: {reading}).")
             population(int(j["n_a"]), 2025, f.describe())
