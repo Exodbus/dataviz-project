@@ -83,3 +83,11 @@ def test_libelles_anglais():
     assert A.label("Claude Code") == "Claude Code"
     assert A.label("Hard-to-review generated code") == "Generated code hard to review"
     assert A.label("Compare against codebase context") == "Compare it with the existing code"
+
+
+def test_filtre_ordre_et_ecarts_significatifs():
+    t = pd.DataFrame({"label": ["a", "b", "c"], "share_data": [60.0, 40.0, 20.0],
+                      "diff": [2.0, -9.0, 5.0], "significant": [False, True, True]})
+    assert list(A.arrange(t)["label"]) == ["a", "b", "c"]
+    assert list(A.arrange(t, "Largest gaps")["label"]) == ["b", "c", "a"]
+    assert list(A.arrange(t, "Largest gaps", significant_only=True)["label"]) == ["b", "c"]

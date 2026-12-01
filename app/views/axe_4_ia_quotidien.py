@@ -71,6 +71,24 @@ who_others = "other developers" + (f" · {', '.join(f.exp_bands)}" if f.exp_band
 
 OTHERS_COLOR = "#b5b5b5"
 
+# --- Page filter: how the answers of each chart are ordered and which ones are kept ---------------
+# Kept in st.session_state ("axe4_order", "axe4_significant") between reruns; not in the URL, since it
+# only changes the display. Applies to the six comparison charts, not to the "Key takeaways" box.
+c_order, c_signif = st.columns([2, 3], vertical_alignment="bottom")
+with c_order:
+    order = st.segmented_control(
+        "Order of the answers", A.ORDERS, default="Most cited", key="axe4_order", disabled=not f.others,
+        help="Largest gaps: answers where data/AI profiles differ most from other developers come first.",
+    ) or "Most cited"
+with c_signif:
+    significant_only = st.toggle(
+        "Significant gaps only", key="axe4_significant", disabled=not f.others,
+        help="Hides the answers whose gap with other developers stays within the 95% margin.",
+    )
+if not f.others:
+    st.caption("Turn on the comparison with other developers to order the answers by gap.")
+    order, significant_only = "Most cited", False
+
 
 def thousands(n: int) -> str:
     return f"{n:,}"
@@ -136,6 +154,12 @@ def comparison_view(key: str, top: int | None = None, note: str = "") -> pd.Data
     if sample_status(n_data) == HIDDEN:
         st.warning("Fewer than 30 data/AI profiles answered with these filters: view hidden.",
                    icon=":material/visibility_off:")
+        population(n_data, YEAR, who)
+        return None
+    t = A.arrange(t, order, significant_only)
+    if t.empty:
+        st.info("No significant gap with other developers on this question with these filters.",
+                icon=":material/filter_alt_off:")
         population(n_data, YEAR, who)
         return None
     st.plotly_chart(dumbbell(t, f.others), key=f"ax4-{key}")
