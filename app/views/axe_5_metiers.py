@@ -13,26 +13,26 @@ from ui_components import population
 from ui_data import other_devs, profiles_for
 
 f = header(
-    "5. Métiers visés",
-    "Quels métiers utilisent quelles technologies, et quelle place pour les juniors ?",
+    "5. Target jobs",
+    "Which jobs use which technologies, and how much room is there for juniors?",
     "axis-5",
     "Paul",
 )
 st.warning(
-    "Par rôle et par question, les effectifs européens vont de 28 à 134 répondants : "
-    "presque tout passe sous 100 (avertissement), certains chiffres sous 30 (masqués). "
-    "Les DBA (27 en Europe) sont regroupés avec les data engineers. "
-    "Pas de salaires : les effectifs par rôle sont trop faibles pour un salaire médian fiable.",    
+    "Per role and per question, European sample sizes range from 28 to 134 respondents: "
+    "almost everything is below 100 (warning), some figures below 30 (hidden). "
+    "DBAs (27 in Europe) are grouped with data engineers. "
+    "No salaries: the numbers per role are too small for a reliable median salary.",
     icon=":material/info:",
 )
 df = profiles_for(f.level_year, f)
 
-st.subheader(f"Technos par rôle ({f.level_year})")
+st.subheader(f"Technologies by role ({f.level_year})")
 technos = [techno for _, _, techno, _ in HOME_ITEMS]
-choix = st.multiselect("Technos affichées", technos, default=technos, key="axe5_technos")
+choix = st.multiselect("Technologies shown", technos, default=technos, key="axe5_technos")
 parts, effectifs = carte(parts_par_role(df, [i for i in HOME_ITEMS if i[2] in choix]))
 if parts.empty:
-    st.info("Aucune case à afficher : choisissez au moins une techno, ou élargissez les filtres.")
+    st.info("Nothing to show: pick at least one technology, or widen the filters.")
 else:
     fig = go.Figure(
         go.Heatmap(
@@ -54,8 +54,8 @@ else:
     )
     st.plotly_chart(fig)
     st.caption(
-        "Part des répondants à chaque question, dans chaque rôle. "
-        "« — » : moins de 30 répondants. Le n de chaque case est au survol."
+        "Share of respondents to each question, within each role. "
+        "\"—\": fewer than 30 respondents. The n of each cell is shown on hover."
     )
 population(len(df), f.level_year, f.describe())
 
@@ -65,32 +65,32 @@ def bloc_experience(titre: str, e: dict, who: str) -> None:
         st.markdown(f"**{titre}**")
         masque = sample_status(e["n"]) == HIDDEN
         c1, c2 = st.columns(2)
-        c1.metric("5 ans d'expérience ou moins", "—" if masque else pct(e["juniors"]))
-        c2.metric("Expérience médiane", "—" if masque else f"{e['mediane']:.0f} ans")
+        c1.metric("5 years of experience or less", "—" if masque else pct(e["juniors"]))
+        c2.metric("Median experience", "—" if masque else f"{e['mediane']:.0f} years")
         population(e["n"], f.level_year, who)
 
 
-st.subheader(f"Expérience ({f.level_year})")
+st.subheader(f"Experience ({f.level_year})")
 if f.exp_bands:
-    st.info("Cette vue compare les niveaux d'expérience : retirez le filtre « Expérience professionnelle ».")
+    st.info("This view compares experience levels: remove the \"Professional experience\" filter.")
 else:
     col1, col2 = st.columns(2)
     with col1:
-        bloc_experience("Profils data/IA", experience(df), f.describe())
+        bloc_experience("Data/AI profiles", experience(df), f.describe())
     if f.others:
         with col2:
-            bloc_experience("Autres développeurs", experience(other_devs(f.level_year, f)),
-                            f"autres développeurs · {f.region}")
+            bloc_experience("Other developers", experience(other_devs(f.level_year, f)),
+                            f"other developers · {f.region}")
 
     t = experience_par_role(df)
     if not t.empty:
         statut = t["n"].map(sample_status)
         st.dataframe(
             pd.DataFrame({
-                "Répondants": t["n"],
-                "5 ans ou moins": [pct(v) if s != HIDDEN else "—" for v, s in zip(t["juniors"], statut)],
-                "Médiane": [f"{v:.0f} ans" if s != HIDDEN else "—" for v, s in zip(t["mediane"], statut)],
-                "Statut": statut,
+                "Respondents": t["n"],
+                "5 years or less": [pct(v) if s != HIDDEN else "—" for v, s in zip(t["juniors"], statut)],
+                "Median": [f"{v:.0f} years" if s != HIDDEN else "—" for v, s in zip(t["mediane"], statut)],
+                "Status": statut,
             }),
             width="stretch",
         )
