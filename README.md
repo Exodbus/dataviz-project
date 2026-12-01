@@ -5,6 +5,14 @@ Final project of the Data Visualisation course (ECE).
 
 **Sponsor:** ECE, which is redesigning its Data & AI major (Advanced Data, Data Frameworks, Machine Learning, and a new "AI in everyday work" course).
 
+**Message:** *"Keep Python and SQL, modernise analytical SQL and tooling, and teach students to check AI."*
+
+**Live app:** https://ece-data-ia.streamlit.app
+
+| Main dashboard | Axis 2: Data Frameworks |
+| --- | --- |
+| ![Main dashboard](docs/screenshots/dashboard.png) | ![Axis 2](docs/screenshots/axis-2.png) |
+
 ## Installation
 
 The project uses [uv](https://docs.astral.sh/uv/) for the Python environment.
@@ -87,13 +95,15 @@ Run the tests with `uv run pytest`; `uv run python scripts/figures_note.py` reco
 
 ## The 5 axes
 
-| Axis | Page | Owner |
-| --- | --- | --- |
-| 1. Advanced Data (SQL) | `app/views/axe_1_advanced_data.py` | Corentin |
-| 2. Data Frameworks | `app/views/axe_2_data_frameworks.py` | Erwan |
-| 3. ML and LLM | `app/views/axe_3_ml_llm.py` | Alexandre |
-| 4. AI in everyday work | `app/views/axe_4_ia_quotidien.py` | Lyam |
-| 5. Target jobs | `app/views/axe_5_metiers.py` | Paul |
+| Axis | Page | Owner | Key finding (data/AI profiles, Europe, 2026) |
+| --- | --- | --- | --- |
+| 1. Advanced Data (SQL) | `app/views/axe_1_advanced_data.py` | Corentin | 45.3% use at least one analytical database (DuckDB, BigQuery, Snowflake, Databricks SQL), against 14.5% of other developers; PostgreSQL stays first (58.0%). |
+| 2. Data Frameworks | `app/views/axe_2_data_frameworks.py` | Erwan | 49.8% use uv, against 21.4% of other developers; Jupyter falls from 43.7% to 32.0% between 2025 and 2026. |
+| 3. ML and LLM | `app/views/axe_3_ml_llm.py` | Alexandre | LangChain (53.1%) leads agent frameworks and MLflow (44.4%) model tracking; 83.4% learned AI this year, mostly by using AI tools. |
+| 4. AI in everyday work | `app/views/axe_4_ia_quotidien.py` | Lyam | 87.3% use AI at work but check less than other developers: tests and security (−9.0 pt), comparison with the existing code (−8.7 pt). |
+| 5. Target jobs | `app/views/axe_5_metiers.py` | Paul | Juniors (5 years of experience or less) are as present as among other developers (21.6% against 22.1%); per-role samples stay small (28 to 134). |
+
+Figures with the default filters; they change with the filters in the app.
 
 ## Run the app
 
