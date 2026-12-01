@@ -4,13 +4,17 @@ import pandas as pd
 
 from so_ece.analysis.axe1_sql import (
     ANALYTICAL,
+    ANALYTICAL_LABEL,
     RELIABLE,
     TOO_FEW,
     TRANSACTIONAL,
     WITHIN,
     analytical_share,
+    by_experience,
+    by_role,
     compare_populations,
     evolution,
+    indicator_share,
     margin,
     used_vs_wanted,
     verdict,
@@ -73,3 +77,25 @@ def test_evolution():
     t = evolution(before, after).set_index("item")
     assert math.isclose(t.loc["DuckDB", "gap"], 30.0)
     assert t.loc["DuckDB", "verdict"] == RELIABLE
+
+
+def test_indicateur_au_choix():
+    df = pd.DataFrame({"DatabasesHaveWorkedWith": ["PostgreSQL;DuckDB", "PostgreSQL", "MySQL", None]})
+    assert math.isclose(indicator_share(df, ANALYTICAL_LABEL)[0], 100 / 3)
+    assert math.isclose(indicator_share(df, "PostgreSQL")[0], 200 / 3)
+    assert indicator_share(df, "PostgreSQL")[1] == 3
+
+
+def test_par_role_et_par_experience():
+    data = pd.DataFrame({
+        "DatabasesHaveWorkedWith": ["DuckDB", "PostgreSQL", "DuckDB", "DuckDB"],
+        "role_group": ["Data engineer et DBA", "Data engineer et DBA", "Data analyst", "Data analyst"],
+        "exp_band": ["0-5 ans", "6-10 ans", "0-5 ans", "0-5 ans"],
+    })
+    others = pd.DataFrame({"DatabasesHaveWorkedWith": ["PostgreSQL", "DuckDB"], "exp_band": ["0-5 ans", "0-5 ans"]})
+    r = by_role(data, "DuckDB").set_index("role")
+    assert math.isclose(r.loc["Data analyst", "share"], 100.0)   # trié du plus grand au plus petit
+    assert r.index[0] == "Data analyst"
+    e = by_experience(data, others, "DuckDB", ["0-5 ans"]).set_index("population")
+    assert math.isclose(e.loc["data/IA", "share"], 100.0) and e.loc["data/IA", "n"] == 3
+    assert math.isclose(e.loc["autres", "share"], 50.0)
