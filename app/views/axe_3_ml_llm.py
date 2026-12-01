@@ -1,6 +1,6 @@
-"""Axe 3 : ML et LLM. Modèles utilisés, apprentissage de l'IA, frameworks d'agents, suivi de modèles.
+"""Axis 3: ML and LLM. Models used, learning AI, agent frameworks, model tracking.
 
-Cette page ne calcule rien : les chiffres viennent de so_ece.analysis.axe3_ml_llm.
+This page computes nothing: the numbers come from so_ece.analysis.axe3_ml_llm.
 """
 
 from __future__ import annotations
@@ -33,39 +33,41 @@ from ui_data import other_devs, profiles_for
 
 f = header(
     "3. ML et LLM",
-    "Quels modèles et quels outils d'ingénierie ML et LLM enseigner ?",
+    "Which models and which ML / LLM engineering tools should be taught?",
     "axis-3",
     "Alexandre",
 )
 
-# Libellés courts en français pour les moyens d'apprentissage (affichage seulement).
-LEARN_HOW_FR = {
-    "AI CodeGen tools or AI-enabled apps": "Avec les outils d'IA eux-mêmes",
-    "Other online resources (e.g. standard search, forum, online community)": "Autres ressources en ligne",
-    "Technical documentation (is generated for/by the tool or system)": "Documentation technique",
-    "Colleague or on-the-job training": "Collègues, formation au travail",
-    "Videos (not associated with specific online course or certification)": "Vidéos",
-    "Blogs or podcasts": "Blogs ou podcasts",
-    "Online Courses or Certification (includes all media types)": "Cours en ligne ou certification",
+HIDDEN = "masqué"  # value returned by labels.sample_status() under 30 respondents
+
+# Short labels for the ways of learning AI (display only; the computations keep the survey wording).
+LEARN_HOW_SHORT = {
+    "AI CodeGen tools or AI-enabled apps": "Using AI tools themselves",
+    "Other online resources (e.g. standard search, forum, online community)": "Other online resources",
+    "Technical documentation (is generated for/by the tool or system)": "Technical documentation",
+    "Colleague or on-the-job training": "Colleagues, on-the-job training",
+    "Videos (not associated with specific online course or certification)": "Videos",
+    "Blogs or podcasts": "Blogs or podcasts",
+    "Online Courses or Certification (includes all media types)": "Online courses or certification",
     "Stack Overflow or Stack Exchange": "Stack Overflow",
-    "Books / Physical media": "Livres",
-    "Other, please specify": "Autre",
-    "School (i.e., University, College, etc)": "École, université",
-    "Games or coding challenges": "Jeux, défis de code",
-    "Coding Bootcamp": "Bootcamp",
+    "Books / Physical media": "Books",
+    "Other, please specify": "Other",
+    "School (i.e., University, College, etc)": "School, university",
+    "Games or coding challenges": "Games, coding challenges",
+    "Coding Bootcamp": "Coding bootcamp",
 }
 
 
 def populations(column: str) -> list[tuple[str, pd.DataFrame, int, str]]:
-    """Profils data/IA de l'année affichée, puis les autres développeurs si l'option est activée."""
+    """Data/AI profiles of the displayed year, then other developers if the option is on."""
     out = []
     df = profiles_for(f.level_year, f)
     if column in df.columns:
-        out.append((f"Profils data/IA {f.level_year}", df, f.level_year, f.describe()))
+        out.append((f"Data/AI profiles {f.level_year}", df, f.level_year, f.describe()))
     if f.others:
         df = other_devs(f.level_year, f)
         if column in df.columns:
-            out.append((f"Autres développeurs {f.level_year}", df, f.level_year, f"autres développeurs · {f.region}"))
+            out.append((f"Other developers {f.level_year}", df, f.level_year, f"other developers · {f.region}"))
     return out
 
 
@@ -76,90 +78,90 @@ def shares_view(
     labels: dict[str, str] | None = None,
     top: int = 10,
 ) -> None:
-    """Classement des réponses d'une question, profils data/IA à côté des autres développeurs."""
+    """Ranking of the answers to one question, data/AI profiles next to other developers."""
     st.subheader(subtitle)
     available = populations(column)
     if not available:
-        st.info(f"Cette question n'existe pas dans le sondage {f.level_year}.", icon=":material/info:")
+        st.info(f"This question does not exist in the {f.level_year} survey.", icon=":material/info:")
         return
     parts, captions = [], []
     for name, df, year, who in available:
         t = compute(df)
         n = int(t["n"].iloc[0]) if len(t) else 0
         captions.append((n, year, who))
-        if sample_status(n) != "masqué":
+        if sample_status(n) != HIDDEN:
             if labels:
                 t = t.assign(item=t["item"].replace(labels))
             parts.append(t.assign(series=name))
     if not parts:
-        st.warning("Moins de 30 répondants avec ces filtres : vue masquée.")
+        st.warning("Fewer than 30 respondents with these filters: view hidden.")
     else:
         st.plotly_chart(grouped_shares(pd.concat(parts), top=top))
     for n, year, who in captions:
         population(n, year, who)
 
 
-# --- Vue 1 : modèles utilisés ----------------------------------------------------------------
-shares_view(MODELS, models_used, "Quels fournisseurs de modèles utilisent-ils ?")
-st.caption("Lecture : les profils data/IA travaillent avec plusieurs fournisseurs à la fois, pas un seul.")
+# --- View 1: models used ----------------------------------------------------------------------
+shares_view(MODELS, models_used, "Which model providers do they use?")
+st.caption("Reading: data/AI profiles work with several providers at once, not just one.")
 
-# --- Vue 2 : apprentissage de l'IA -----------------------------------------------------------
-st.subheader("Comment ont-ils appris l'IA cette année ?")
+# --- View 2: learning AI ----------------------------------------------------------------------
+st.subheader("How did they learn AI this year?")
 available = populations(LEARN)
 if not available:
-    st.info(f"Cette question n'existe pas dans le sondage {f.level_year}.", icon=":material/info:")
+    st.info(f"This question does not exist in the {f.level_year} survey.", icon=":material/info:")
 else:
     cols = st.columns(len(available))
     for col, (name, df, year, who) in zip(cols, available):
         with col:
             value, n = learned_ai_share(df)
-            kpi(f"Ont appris l'IA dans l'année · {name}", value, n, year, who)
-shares_view(LEARN_HOW, learn_ai_how, "Par quels moyens", labels=LEARN_HOW_FR)
+            kpi(f"Learned AI this year · {name}", value, n, year, who)
+shares_view(LEARN_HOW, learn_ai_how, "Through which means", labels=LEARN_HOW_SHORT)
 if f.level_year == 2026:
     s = learning_summary(profiles_for(2026, f))
-    if sample_status(s["n_how"]) != "masqué":
+    if sample_status(s["n_how"]) != HIDDEN:
         st.success(
-            f"**Argument pour l'école :** {pct(s['learned'])} des profils data/IA ont appris l'IA cette année, "
-            f"d'abord en se servant des outils d'IA ({pct(s['by_ai_tools'])}), "
-            f"rarement par des cours en ligne ({pct(s['by_courses'])}). "
-            "Un cours structuré comble un manque.",
+            f"**Argument for the school:** {pct(s['learned'])} of data/AI profiles learned AI this year, "
+            f"mostly by using AI tools ({pct(s['by_ai_tools'])}), "
+            f"rarely through online courses ({pct(s['by_courses'])}). "
+            "A structured course fills a real gap.",
             icon=":material/school:",
         )
         population(s["n_how"], 2026, f.describe())
 
-# --- Vue 3 : frameworks d'agents --------------------------------------------------------------
-shares_view(ORCH, agent_frameworks, "Quels frameworks d'agents ?")
+# --- View 3: agent frameworks -----------------------------------------------------------------
+shares_view(ORCH, agent_frameworks, "Which agent frameworks?")
 
 if f.compare:
-    st.markdown("**Évolution 2025 → 2026**, sur les seuls frameworks proposés les deux années")
+    st.markdown("**2025 → 2026 change**, only for the frameworks offered in both years")
     d25, d26 = profiles_for(2025, f), profiles_for(2026, f)
     o25, o26 = other_devs(2025, f), other_devs(2026, f)
     evo = agent_frameworks_evolution(d25, d26, o25, o26)
     n_a, n_b = int(evo["n_a"].iloc[0]), int(evo["n_b"].iloc[0])
     if min(n_a, n_b) < 30:
-        st.warning("Moins de 30 répondants une des deux années : évolution masquée.")
+        st.warning("Fewer than 30 respondents in one of the two years: change hidden.")
     else:
         st.plotly_chart(evolution_figure(evo, show_control=f.others))
         st.caption(
-            "Barre verte ou rouge : évolution significative à 95 % ; grise : dans la marge d'incertitude. "
-            "Losange : la même évolution chez les autres développeurs."
+            "Green or red bar: significant change at 95 %; grey: within the margin of error. "
+            "Diamond: the same change among other developers."
         )
     population(n_a, 2025, f.describe())
     population(n_b, 2026, f.describe())
     if f.others:
-        population(int(evo["o_n_a"].iloc[0]), 2025, f"autres développeurs · {f.region}")
-        population(int(evo["o_n_b"].iloc[0]), 2026, f"autres développeurs · {f.region}")
+        population(int(evo["o_n_a"].iloc[0]), 2025, f"other developers · {f.region}")
+        population(int(evo["o_n_b"].iloc[0]), 2026, f"other developers · {f.region}")
     st.caption(
-        "Les listes de choix ont changé entre 2025 et 2026 (`data/harmonisation.csv`) : "
-        "un outil proposé une seule année n'est pas comparé."
+        "The answer lists changed between 2025 and 2026 (`data/harmonisation.csv`): "
+        "a tool offered in only one year is not compared."
     )
 
-# --- Vue 4 : suivi de modèles -----------------------------------------------------------------
-shares_view(OBS, model_tracking, "Quels outils de suivi et d'observabilité des modèles ?")
+# --- View 4: model tracking -------------------------------------------------------------------
+shares_view(OBS, model_tracking, "Which model tracking and observability tools?")
 
-# --- Encadré ----------------------------------------------------------------------------------
+# --- Callout ----------------------------------------------------------------------------------
 st.info(
-    f"Les bibliothèques ML classiques ({', '.join(NOT_IN_SURVEY)}) ne figurent pas dans le questionnaire "
-    "Stack Overflow 2026 : l'app ne peut rien en dire, ni en bien ni en mal.",
+    f"Classic ML libraries ({', '.join(NOT_IN_SURVEY)}) are not in the 2026 Stack Overflow questionnaire: "
+    "the app cannot say anything about them, good or bad.",
     icon=":material/help:",
 )
