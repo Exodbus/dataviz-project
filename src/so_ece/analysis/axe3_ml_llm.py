@@ -1,13 +1,13 @@
-"""Axe 3 « ML et LLM » : quels modèles et quels outils d'ingénierie ML et LLM enseigner ?
+"""Axis 3 "ML and LLM": which models and which ML / LLM engineering tools should be taught?
 
-Une fonction par vue de la page. Chaque fonction reçoit une population déjà filtrée
-(profils data/IA ou autres développeurs) et renvoie des chiffres : aucun affichage ici.
+One function per view of the page. Each function takes an already filtered population
+(data/AI profiles or other developers) and returns numbers: no display here.
 
-Questions du sondage utilisées (2026, sauf mention) :
-- LLMHaveWorkedWith    : fournisseurs de modèles utilisés
-- LearnAI, LearnAIHow  : a-t-on appris l'IA cette année, et comment
-- AIOrchHaveWorkedWith : frameworks d'agents (aussi en 2025, sous le nom AIAgentOrchestration)
-- AIObsHaveWorkedWith  : suivi et observabilité des modèles
+Survey questions used (2026 unless stated otherwise):
+- LLMHaveWorkedWith    : model providers used
+- LearnAI, LearnAIHow  : did they learn AI this year, and how
+- AIOrchHaveWorkedWith : agent frameworks (also in 2025, under the name AIAgentOrchestration)
+- AIObsHaveWorkedWith  : model tracking and observability
 """
 
 from __future__ import annotations
@@ -27,21 +27,21 @@ LEARN_NO = "No"
 LEARN_BY_AI_TOOLS = "AI CodeGen tools or AI-enabled apps"
 LEARN_BY_COURSES = "Online Courses or Certification (includes all media types)"
 
-# Frameworks d'agents proposés les deux années : seuls ceux-là se comparent entre 2025 et 2026
-# (data/harmonisation.csv : « Listes différentes : ne comparer que les outils présents les deux années »).
+# Agent frameworks offered in both years: only these can be compared between 2025 and 2026
+# (data/harmonisation.csv: the answer lists changed, compare only tools present in both years).
 ORCH_BOTH_YEARS = ["Agno", "AutoGen", "CrewAI", "LangChain", "LangGraph", "Semantic Kernel", "Smolagents"]
 
-# Bibliothèques ML classiques absentes du questionnaire : affichées dans un encadré, pas inventées.
+# Classic ML libraries missing from the questionnaire: mentioned in a callout, never made up.
 NOT_IN_SURVEY = ["scikit-learn", "PyTorch", "TensorFlow", "XGBoost"]
 
 
 def models_used(df: pd.DataFrame) -> pd.DataFrame:
-    """Vue modèles : part des répondants qui ont utilisé chaque fournisseur de LLM."""
+    """Models view: share of respondents who used each LLM provider."""
     return shares_table(df, MODELS)
 
 
 def learned_ai_share(df: pd.DataFrame) -> tuple[float, int]:
-    """Vue apprentissage : part (en %) qui a appris l'IA dans l'année, toutes réponses « Yes » confondues."""
+    """Learning view: share (in %) who learned AI this year, all "Yes" answers combined."""
     answers = respondents(df, LEARN)
     n = len(answers)
     if n == 0:
@@ -50,12 +50,12 @@ def learned_ai_share(df: pd.DataFrame) -> tuple[float, int]:
 
 
 def learn_ai_how(df: pd.DataFrame) -> pd.DataFrame:
-    """Vue apprentissage : par quels moyens ils ont appris l'IA (posée à ceux qui l'ont apprise)."""
+    """Learning view: how they learned AI (asked to those who learned it)."""
     return shares_table(df, LEARN_HOW)
 
 
 def learning_summary(df: pd.DataFrame) -> dict[str, float]:
-    """Les trois chiffres de l'argument pour l'école : appris l'IA, par les outils d'IA, par des cours en ligne."""
+    """The three numbers behind the argument for the school: learned AI, through AI tools, through online courses."""
     learned, n_learned = learned_ai_share(df)
     how = learn_ai_how(df).set_index("item")
     n_how = int(how["n"].iloc[0]) if len(how) else 0
@@ -69,29 +69,29 @@ def learning_summary(df: pd.DataFrame) -> dict[str, float]:
 
 
 def agent_frameworks(df: pd.DataFrame) -> pd.DataFrame:
-    """Vue frameworks d'agents : LangChain, LangGraph, etc."""
+    """Agent frameworks view: LangChain, LangGraph, etc."""
     return shares_table(df, ORCH)
 
 
 def agent_frameworks_evolution(
     data_2025: pd.DataFrame, data_2026: pd.DataFrame, others_2025: pd.DataFrame, others_2026: pd.DataFrame
 ) -> pd.DataFrame:
-    """Évolution 2025 -> 2026 des frameworks proposés les deux années, avec intervalle à 95 %.
+    """2025 -> 2026 change for the frameworks offered in both years, with a 95 % interval.
 
-    Une ligne par framework : l'évolution chez les profils data/IA (share_a, share_b, diff, ci, significant)
-    et la même évolution chez les autres développeurs (colonnes o_*), comme groupe de contrôle.
-    Le format est celui qu'attend ui_charts.evolution_figure().
+    One row per framework: the change among data/AI profiles (share_a, share_b, diff, ci, significant)
+    and the same change among other developers (o_* columns), as a control group.
+    The format is the one ui_charts.evolution_figure() expects.
     """
     data = compare_items(data_2025, data_2026, ORCH, ORCH_BOTH_YEARS)
     others = compare_items(others_2025, others_2026, ORCH, ORCH_BOTH_YEARS)
     others = others.drop(columns="significant").add_prefix("o_").rename(columns={"o_item": "item"})
     out = data.merge(others, on="item")
     out["label"] = out["item"]
-    out["category"] = "Frameworks d'agents"
-    out["reading"] = out["significant"].map({True: "Évolution significative", False: "Dans la marge d'incertitude"})
+    out["category"] = "Agent frameworks"
+    out["reading"] = out["significant"].map({True: "Significant change", False: "Within the margin of error"})
     return out
 
 
 def model_tracking(df: pd.DataFrame) -> pd.DataFrame:
-    """Vue suivi de modèles : MLflow, Langfuse, Weights & Biases, etc."""
+    """Model tracking view: MLflow, Langfuse, Weights & Biases, etc."""
     return shares_table(df, OBS)
