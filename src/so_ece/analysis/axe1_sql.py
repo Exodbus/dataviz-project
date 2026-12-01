@@ -1,6 +1,6 @@
 """Axe 1 « Advanced Data » : PostgreSQL suffit-il, ou faut-il aussi enseigner le SQL analytique ?
 
-Une fonction par vue de la page. Chaque fonction reçoit des populations déjà filtrées
+Une fonction par vue de la page. Les libellés affichés (familles, verdicts) sont en anglais, comme la page. Chaque fonction reçoit des populations déjà filtrées
 (profils data/IA, autres développeurs) et renvoie des tableaux : aucun affichage ici.
 Les calculs reprennent ceux de notebooks/axe1_exploration.ipynb.
 
@@ -27,14 +27,14 @@ WANT = "DatabasesWantToWorkWith"
 # exacte, donc un nom mal écrit donne 0 % sans lever d'erreur
 TRANSACTIONAL = ["PostgreSQL", "MySQL", "SQLite", "Microsoft SQL Server", "MariaDB", "Oracle"]
 ANALYTICAL = ["DuckDB", "BigQuery", "Snowflake", "Databricks SQL", "Clickhouse", "Amazon Redshift"]
-FAMILY = {**{b: "transactionnelle" for b in TRANSACTIONAL}, **{b: "analytique" for b in ANALYTICAL}}
+FAMILY = {**{b: "transactional" for b in TRANSACTIONAL}, **{b: "analytical" for b in ANALYTICAL}}
 
-# en dessous : verdict « trop peu de citations », et part « appréciée » masquée
+# en dessous : verdict TOO_FEW, et part « appréciée » masquée
 MIN_CITATIONS = 30
 
-RELIABLE = "écart fiable"
-WITHIN = "dans la marge"
-TOO_FEW = "trop peu de citations"
+RELIABLE = "reliable gap"
+WITHIN = "within the margin"
+TOO_FEW = "too few citations"
 
 
 def margin(p: float, n: int) -> float:
@@ -135,7 +135,6 @@ def evolution(before: pd.DataFrame, after: pd.DataFrame) -> pd.DataFrame:
             "verdict": verdict(p2, n2, p1, n1, citations(after, base)),
         })
     return pd.DataFrame(rows)
-
 
 
 def sql_language_share(df: pd.DataFrame) -> tuple[float, int]:
