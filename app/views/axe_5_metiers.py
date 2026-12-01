@@ -6,7 +6,7 @@ import streamlit as st
 
 from so_ece.analysis.axe5_metiers import carte, experience, experience_par_role, parts_par_role
 from so_ece.catalog import HOME_ITEMS
-from so_ece.labels import pct, sample_status
+from so_ece.labels import HIDDEN, pct, sample_status
 from ui_axis import header
 from ui_charts import MAIN
 from ui_components import population
@@ -22,7 +22,8 @@ st.warning(
     "Par rôle et par question, les effectifs européens vont de 28 à 134 répondants : "
     "presque tout passe sous 100 (avertissement), certains chiffres sous 30 (masqués). "
     "Les DBA (27 en Europe) sont regroupés avec les data engineers. "
-    "Pas de salaires : les effectifs par rôle sont trop faibles pour un salaire médian fiable.",    icon=":material/info:",
+    "Pas de salaires : les effectifs par rôle sont trop faibles pour un salaire médian fiable.",    
+    icon=":material/info:",
 )
 df = profiles_for(f.level_year, f)
 
@@ -58,10 +59,11 @@ else:
     )
 population(len(df), f.level_year, f.describe())
 
+
 def bloc_experience(titre: str, e: dict, who: str) -> None:
     with st.container(border=True):
         st.markdown(f"**{titre}**")
-        masque = sample_status(e["n"]) == "masqué"
+        masque = sample_status(e["n"]) == HIDDEN
         c1, c2 = st.columns(2)
         c1.metric("5 ans d'expérience ou moins", "—" if masque else pct(e["juniors"]))
         c2.metric("Expérience médiane", "—" if masque else f"{e['mediane']:.0f} ans")
@@ -86,8 +88,8 @@ else:
         st.dataframe(
             pd.DataFrame({
                 "Répondants": t["n"],
-                "5 ans ou moins": [pct(v) if s != "masqué" else "—" for v, s in zip(t["juniors"], statut)],
-                "Médiane": [f"{v:.0f} ans" if s != "masqué" else "—" for v, s in zip(t["mediane"], statut)],
+                "5 ans ou moins": [pct(v) if s != HIDDEN else "—" for v, s in zip(t["juniors"], statut)],
+                "Médiane": [f"{v:.0f} ans" if s != HIDDEN else "—" for v, s in zip(t["mediane"], statut)],
                 "Statut": statut,
             }),
             width="stretch",
