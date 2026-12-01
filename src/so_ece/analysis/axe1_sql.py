@@ -135,3 +135,9 @@ def evolution(before: pd.DataFrame, after: pd.DataFrame) -> pd.DataFrame:
             "verdict": verdict(p2, n2, p1, n1, citations(after, base)),
         })
     return pd.DataFrame(rows)
+
+
+
+def sql_language_share(df: pd.DataFrame) -> tuple[float, int]:
+    """SQL comme langage (question LanguagesHaveWorkedWith) : (part en %, n répondants)."""
+    return share(df, "LanguagesHaveWorkedWith", "SQL")

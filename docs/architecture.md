@@ -54,6 +54,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
+| Axe 2 : Data Frameworks | `so_ece/analysis/axe2_frameworks.py` : `parts_outils()`, `comparer_populations()`, `evolution()`, `outils_comparables()`, `nouveaux_en_2026()`, `jupyter()` ; `app/views/axe_2_data_frameworks.py` ; `tests/test_axe2_frameworks.py` ; `notebooks/axe2_exploration.ipynb` |
 
 ## Axe 4 · IA au quotidien
 
@@ -85,6 +86,8 @@ Question de l'ECE : que faut-il apprendre pour bien utiliser l'IA ? Toutes les v
 | `st.session_state` | `fiche_ouverte` : dernière fiche technologie ouverte | Évite que la fiche se rouvre à chaque rerun tant que la sélection ne change pas |
 | `lru_cache` (hors Streamlit) | Tables de référence (`europe.csv`, `roles.csv`, `harmonisation.csv`) | Lues une fois par processus |
 
+
+
 ## Règles de rigueur dans le code
 
 - **Population sous chaque chiffre :** `population()` affiche n, année, population, région et le rappel « répondants volontaires ».
@@ -98,13 +101,34 @@ Question de l'ECE : que faut-il apprendre pour bien utiliser l'IA ? Toutes les v
 
 ## Axe 1 : Advanced Data (SQL)
 
-Quatre fichiers, sur la branche `axis-1` :
+`so_ece/analysis/axe1_sql.py` calcule, sans Streamlit, la part de chaque base chez les profils data/IA et chez les autres devs, l'indicateur « au moins une base analytique », SQL comme langage et l'évolution 2025 → 2026. La marge suit la règle du cours, 2 × √(p(1−p)/n), et un écart n'est retenu que si les deux intervalles ne se chevauchent pas, avec au moins 30 citations. La page `app/views/axe_1_advanced_data.py` ouvre sur un encadré « À retenir » dont les chiffres suivent les filtres, puis affiche ces tableaux en dot plots Plotly. Son filtre propre, les familles de bases affichées, est un `st.segmented_control` (clé `axe1_familles` dans `st.session_state`), pas mis dans l'URL.
 
-- `notebooks/axe1_exploration.ipynb` : l'exploration, en matplotlib comme en cours. Effectifs, taux de réponse à la question sur les bases, comparaison data/IA contre autres devs, et vérification au niveau Monde.
-- `src/so_ece/analysis/axe1_sql.py` : les calculs gardés pour l'app, sans Streamlit. Les deux familles de bases (`TRANSACTIONAL`, `ANALYTICAL`), la marge `margin()`, le verdict d'un écart `verdict()`, l'indicateur `analytical_share()` (au moins une base analytique) et un tableau par vue : `compare_populations()`, `used_vs_wanted()`, `evolution()`.
-- `tests/test_axe1_sql.py` : vérifie la marge, la correspondance exacte (« Databricks » ne compte pas comme « Databricks SQL »), les non-réponses hors dénominateur, le seuil de 30 citations et les verdicts.
-- `app/views/axe_1_advanced_data.py` : la page. Elle ne calcule rien ; elle dessine les tableaux du module en dot plot Plotly (fonction `dumbbell()` de la page) et met la population sous chaque vue.
 
-Deux règles diffèrent du socle. La marge suit la règle du cours, 2 × √(p(1−p)/n), donc 2 et pas 1,96. Et un écart n'est retenu que si les deux intervalles ne se chevauchent pas : c'est plus strict que l'intervalle sur la différence de `compare.py`. Une base citée par moins de 30 profils data/IA n'est pas interprétée (en Europe : Clickhouse et Amazon Redshift).
+## Axe 2 : Data Frameworks
 
-La page n'ajoute rien en cache ni en session : pas de widget à elle, elle suit seulement les filtres communs.
+Les calculs sont dans `so_ece/analysis/axe2_frameworks.py`, sans Streamlit. Les outils de `CloudPlatHaveWorkedWith` y sont rangés en trois groupes (`GROUPES`) : cloud, conteneurs et outillage Python.
+
+- `parts_outils()` donne la part de chaque outil, calculée sur ceux qui ont répondu à la question.
+- `comparer_populations()` met côte à côte les profils data/IA et les autres développeurs, la même année.
+- `evolution()` compare 2025 et 2026 avec la marge à 95 % de `compare_items()`, seulement pour les outils déjà proposés en 2025 (`outils_comparables()`).
+- `nouveaux_en_2026()` liste les outils absents en 2025, comme uv et Conda. La page affiche un message pour eux, au lieu d'une fausse hausse depuis 0 %.
+- `jupyter()` suit Jupyter dans `DevIDEHaveWorkedWith`.
+
+La page `app/views/axe_2_data_frameworks.py` affiche ces résultats dans trois onglets : le constat (uv et Conda chez les profils data et chez les autres développeurs), l'exploration du groupe choisi, et les données avec les n.
+
+Ses deux filtres, le groupe d'outils et les outils affichés, restent sur la page et ne vont pas dans l'URL. Leur clé contient un compteur gardé dans `st.session_state` (`axe2_version`) : le bouton « Réinitialiser » l'augmente, et les filtres reviennent à leur valeur de départ.
+
+L'avertissement sur Docker vient de `warnings_for()`. Spark, Airflow, Kafka et dbt ne sont pas dans le questionnaire, la page le dit.
+
+## Axis 3: ML and LLM
+
+Four files, on the `axis-3` branch:
+
+- `notebooks/axe3_exploration.ipynb`: the exploration. Which questions exist in each year, model providers, learning AI, agent frameworks and model tracking, with the expected figures from the scoping note next to each result.
+- `src/so_ece/analysis/axe3_ml_llm.py`: the computations kept for the app, without Streamlit. One table per view: `models_used()`, `learn_ai_how()`, `agent_frameworks()`, `model_tracking()`; the indicator `learned_ai_share()` (every "Yes" answer to `LearnAI`) and its summary `learning_summary()`; the change `agent_frameworks_evolution()`, with the control group.
+- `tests/test_axe3_ml_llm.py`: checks exact matching, non-answers left out of the denominator, the counting of "Yes" answers, the empty population, and that the change ignores tools offered in only one year.
+- `app/views/axe_3_ml_llm.py`: the page. It computes nothing; it shows data/AI profiles next to other developers (`grouped_shares()`, `kpi()`, `evolution_figure()`) and puts the population under each view. The "Argument for the school" callout is computed, not hard-coded.
+
+Only the agent frameworks question exists in 2025 (`AIAgentOrchestration`, renamed by `data/harmonisation.csv`). Since the answer lists changed, the change only covers the 7 tools offered in both years (`ORCH_BOTH_YEARS`), with the interval on the difference from `compare.py`. Model tracking (n = 90 in Europe) is shown with a warning, and a callout reminds that scikit-learn and PyTorch are not in the questionnaire.
+
+The page adds nothing to the cache or the session: it has no widget of its own and only follows the shared filters.
