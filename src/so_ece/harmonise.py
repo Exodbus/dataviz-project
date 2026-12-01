@@ -1,7 +1,7 @@
-"""Harmonisation 2025 -> 2026, pilotée par data/harmonisation.csv.
+"""2025 -> 2026 harmonisation, driven by data/harmonisation.csv.
 
-Toute correspondance entre les deux années est écrite dans ce fichier, jamais en dur dans le code :
-le jury peut lire la table, et l'app affiche les avertissements qu'elle contient.
+Every mapping between the two years is written in that file, never hard-coded:
+the jury can read the table, and the app shows the warnings it contains.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def harmonisation_table() -> pd.DataFrame:
 
 
 def harmonise(df: pd.DataFrame, year: int) -> pd.DataFrame:
-    """Renomme les colonnes et les libellés d'une année vers le vocabulaire 2026."""
+    """Renames the columns and answer labels of one year to the 2026 vocabulary."""
     table = harmonisation_table()
     rows = table[table["year"] == str(year)]
     out = df.copy()
@@ -45,7 +45,7 @@ def harmonise(df: pd.DataFrame, year: int) -> pd.DataFrame:
 
 
 def warnings_for(column: str, item: str | None = None) -> list[str]:
-    """Avertissements à afficher pour une colonne (et éventuellement une réponse précise)."""
+    """Warnings to show for a column (and optionally one specific answer)."""
     table = harmonisation_table()
     notes = []
     for _, row in table[table["column"] == column].iterrows():

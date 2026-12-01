@@ -9,7 +9,7 @@ import streamlit as st
 
 from so_ece.analysis import axe4_ia as A
 from so_ece.harmonise import warnings_for
-from so_ece.labels import pct, points, sample_status, thousands
+from so_ece.labels import HIDDEN, pct, points, sample_status, thousands
 from ui_axis import header
 from ui_charts import MAIN
 from ui_components import harmonisation_warnings, population
@@ -86,7 +86,7 @@ def comparison_view(key: str, top: int | None = None, note: str = "") -> pd.Data
     n_data = int(t["n_data"].max()) if len(t) else 0
     n_others = int(t["n_others"].max()) if len(t) else 0
     column = A.VIEWS[key][0]
-    if sample_status(n_data) == "masqué":
+    if sample_status(n_data) == HIDDEN:
         st.warning("Moins de 30 profils data/IA ont répondu avec ces filtres : vue masquée.", icon=":material/visibility_off:")
         population(n_data, YEAR, who)
         return None
@@ -126,13 +126,13 @@ with st.container(border=True):
     c1, c2, c3 = st.columns(3)
     with c1:
         p, n = u["uses_data"]
-        st.metric("Utilisent l'IA au travail", pct(p) if sample_status(n) != "masqué" else "—")
+        st.metric("Utilisent l'IA au travail", pct(p) if sample_status(n) != HIDDEN else "—")
         population(n, YEAR, who)
         if f.others:
             st.caption(f"Autres développeurs : {pct(u['uses_others'][0])} (n = {thousands(u['uses_others'][1])})")
     with c2:
         row = check[check["item"] == A.KEY_CHECK]
-        if len(row) and sample_status(int(row["n_data"].iloc[0])) != "masqué":
+        if len(row) and sample_status(int(row["n_data"].iloc[0])) != HIDDEN:
             r = row.iloc[0]
             st.metric("La comparent au code existant", pct(r["share_data"]),
                       f"{r['diff']:+.1f} pt face aux autres".replace(".", ","), delta_color="normal")
@@ -141,7 +141,7 @@ with st.container(border=True):
             st.metric("La comparent au code existant", "—")
     with c3:
         top_err = errors.iloc[0] if len(errors) else None
-        if top_err is not None and sample_status(int(top_err["n_data"])) != "masqué":
+        if top_err is not None and sample_status(int(top_err["n_data"])) != HIDDEN:
             st.metric("Erreur la plus coûteuse", top_err["label"])
             st.caption(f"Citée par {pct(top_err['share_data'])} des profils data/IA")
             population(int(top_err["n_data"]), YEAR, who)
@@ -160,7 +160,7 @@ with tabs[0]:
     a, b = st.columns(2)
     with a:
         p, n = u["agents_data"]
-        st.metric("Utilisent des agents IA ou des workflows automatisés", pct(p) if sample_status(n) != "masqué" else "—")
+        st.metric("Utilisent des agents IA ou des workflows automatisés", pct(p) if sample_status(n) != HIDDEN else "—")
         population(n, YEAR, who)
     with b:
         if f.others:

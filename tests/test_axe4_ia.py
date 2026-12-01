@@ -5,7 +5,7 @@ import pandas as pd
 from so_ece.analysis import axe4_ia as A
 
 
-def _people(n: int, check: int, exp_band: str = "0-5 ans", year: int = 2026) -> pd.DataFrame:
+def _people(n: int, check: int, exp_band: str = "0-5 years", year: int = 2026) -> pd.DataFrame:
     """`n` répondants, dont `check` comparent la réponse de l'IA au code existant."""
     work_next = ["Run it locally;Compare against codebase context"] * check + ["Run it locally;Use as-is"] * (n - check)
     return pd.DataFrame({
@@ -48,12 +48,12 @@ def test_usage_summary():
 
 
 def test_ecart_a_experience_egale():
-    data = pd.concat([_people(100, 50, "0-5 ans"), _people(100, 60, "Plus de 10 ans")])
-    others = pd.concat([_people(1000, 700, "0-5 ans"), _people(1000, 700, "Plus de 10 ans")])
+    data = pd.concat([_people(100, 50, "0-5 years"), _people(100, 60, "Over 10 years")])
+    others = pd.concat([_people(1000, 700, "0-5 years"), _people(1000, 700, "Over 10 years")])
     t = A.check_by_experience(data, others).set_index("band")
-    assert list(t.index) == ["0-5 ans", "6-10 ans", "Plus de 10 ans"]
-    assert t.loc["0-5 ans", "share_data"] == 50.0 and t.loc["0-5 ans", "significant"]
-    assert t.loc["6-10 ans", "n_data"] == 0  # tranche vide : la page la masque (n < 30)
+    assert list(t.index) == ["0-5 years", "6-10 years", "Over 10 years"]
+    assert t.loc["0-5 years", "share_data"] == 50.0 and t.loc["0-5 years", "significant"]
+    assert t.loc["6-10 years", "n_data"] == 0  # tranche vide : la page la masque (n < 30)
 
 
 def test_taches_complexes_limitees_aux_utilisateurs_en_2025():

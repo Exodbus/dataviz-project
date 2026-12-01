@@ -1,4 +1,4 @@
-"""Point d'entrée unique des données : brut -> harmonisé -> colonnes de population."""
+"""Single entry point for the data: raw -> harmonised -> population columns."""
 
 from __future__ import annotations
 

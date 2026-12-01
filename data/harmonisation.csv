@@ -3,15 +3,15 @@ column,2025,LanguageHaveWorkedWith,,LanguagesHaveWorkedWith,
 column,2025,LanguageWantToWorkWith,,LanguagesWantToWorkWith,
 column,2025,DatabaseHaveWorkedWith,,DatabasesHaveWorkedWith,
 column,2025,DatabaseWantToWorkWith,,DatabasesWantToWorkWith,
-column,2025,PlatformHaveWorkedWith,,CloudPlatHaveWorkedWith,Liste de choix modifiée en 2026 : uv et Conda n'existent qu'en 2026
+column,2025,PlatformHaveWorkedWith,,CloudPlatHaveWorkedWith,Answer list changed in 2026: uv and Conda only exist in 2026
 column,2025,PlatformWantToWorkWith,,CloudPlatWantToWorkWith,
 column,2025,DevEnvsHaveWorkedWith,,DevIDEHaveWorkedWith,
 column,2025,DevEnvsWantToWorkWith,,DevIDEWantToWorkWith,
-column,2025,AIAgentOrchestration,,AIOrchHaveWorkedWith,Listes différentes : ne comparer que les outils présents les deux années
+column,2025,AIAgentOrchestration,,AIOrchHaveWorkedWith,Different lists: only compare tools present in both years
 column,2025,AISent,,AISentiment,
-column,2025,DevType,,Role,Mêmes intitulés de rôles les deux années
-value,2025,CloudPlatHaveWorkedWith,Docker,Docker / Docker Compose,warning:Libellé et liste de choix modifiés entre 2025 et 2026 : la baisse apparente n'est pas un recul de Docker
-value,2025,CloudPlatWantToWorkWith,Docker,Docker / Docker Compose,warning:Libellé et liste de choix modifiés entre 2025 et 2026
+column,2025,DevType,,Role,Same role titles in both years
+value,2025,CloudPlatHaveWorkedWith,Docker,Docker / Docker Compose,warning:Label and answer list changed between 2025 and 2026: the apparent drop is not a decline of Docker
+value,2025,CloudPlatWantToWorkWith,Docker,Docker / Docker Compose,warning:Label and answer list changed between 2025 and 2026
 value,2025,CloudPlatHaveWorkedWith,Pip,pip,
 value,2025,CloudPlatWantToWorkWith,Pip,pip,
 value,2025,AISentiment,Favorable,Somewhat favorable,
@@ -19,4 +19,4 @@ value,2025,AISentiment,Indifferent,Neutral,
 value,2025,AISentiment,Unfavorable,Somewhat unfavorable,
 value,2025,AISentiment,Unsure,Not sure,
 value,2025,AIOrchHaveWorkedWith,AutoGen (Microsoft),AutoGen,
-question,2026,AIComplex,,,"warning:En 2026, question élargie aux agents IA et posée aux seuls utilisateurs d'IA : comparaison limitée aux utilisateurs d'IA des deux années"
+question,2026,AIComplex,,,"warning:In 2026, the question was widened to AI agents and only asked to AI users: the comparison is limited to AI users in both years"
