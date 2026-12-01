@@ -50,10 +50,33 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
+<<<<<<< HEAD
 | Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `sql_language_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
+=======
+| Axe 4 · IA au quotidien | `so_ece/analysis/axe4_ia.py` : `VIEWS`, `view_table()`, `compare_groups()`, `usage_summary()`, `check_by_experience()`, `complex_evolution()`, `verification_gaps()` ; page `app/views/axe_4_ia_quotidien.py` ; tests `tests/test_axe4_ia.py` ; exploration `notebooks/axe4_exploration.ipynb` |
+| Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
+>>>>>>> e4218068641678e6427b41e1db0d5a9c6c3ce284
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
 | Axis 2: Data Frameworks | `so_ece/analysis/axe2_frameworks.py`: `tool_shares()`, `compare_populations()`, `evolution()`, `comparable_tools()`, `new_in_2026()`, `jupyter()`; `app/views/axe_2_data_frameworks.py`; `tests/test_axe2_frameworks.py`; `notebooks/axe2_exploration.ipynb` |
+
+## Axe 4 · IA au quotidien
+
+Question de l'ECE : que faut-il apprendre pour bien utiliser l'IA ? Toutes les vues portent sur 2026
+(les questions n'existent pas en 2025), sauf les tâches complexes, comparées sur les deux années.
+
+- **Flux :** `ui_data.profiles_for(2026, f)` et `ui_data.other_devs(2026, f)` → `axe4_ia.view_table(clé, data, others)`
+  → un tableau par vue (part chez les profils data/IA, part chez les autres développeurs, écart, intervalle à 95 %)
+  → graphique en haltères dans la page, population des deux groupes dessous, tableau détaillé dans un volet.
+- **Vues** (dictionnaire `VIEWS`) : usage (`AISelect`), outils (`AICodeAgentHaveWorkedWith`), vérification (`AIWorkNext`),
+  confiance (`AITrust`), erreurs coûteuses (`Disruption`), contexte (`ContextWork`), plus `check_by_experience()`
+  (l'écart de vérification à expérience égale) et `complex_evolution()` (`AIComplex`, 2025 → 2026).
+- **Dénominateur :** les réponses sans information (« I don't use AI tools », « Other ») ne sont pas tracées mais restent
+  dans n. Les libellés sont traduits par `LABELS_FR` ; les noms d'outils restent en anglais.
+- **Rigueur :** vue masquée sous 30 profils data/IA, tranche d'expérience masquée sous 30, avertissement d'harmonisation
+  de `AIComplex` lu dans `data/harmonisation.csv`. Le bandeau « À retenir » est recalculé avec les filtres en cours.
+- **Lecture des tâches complexes :** la hausse 2025 → 2026 est la même chez les autres développeurs (+20,3 contre +21,3 points) :
+  la page le dit, c'est une tendance générale et pas un effet propre aux profils data.
 
 ## Ce qui est en cache, ce qui est en session
 
@@ -67,6 +90,8 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | `st.session_state` | `fiche_ouverte` : dernière fiche technologie ouverte | Évite que la fiche se rouvre à chaque rerun tant que la sélection ne change pas |
 | `lru_cache` (hors Streamlit) | Tables de référence (`europe.csv`, `roles.csv`, `harmonisation.csv`) | Lues une fois par processus |
 
+<<<<<<< HEAD
+=======
 
 
 ## Règles de rigueur dans le code
@@ -82,6 +107,23 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 
 ## Axe 1 : Advanced Data (SQL)
 
+`so_ece/analysis/axe1_sql.py` calcule, sans Streamlit, la part de chaque base chez les profils data/IA et chez les autres devs, l'indicateur « au moins une base analytique », SQL comme langage et l'évolution 2025 → 2026. La marge suit la règle du cours, 2 × √(p(1−p)/n), et un écart n'est retenu que si les deux intervalles ne se chevauchent pas, avec au moins 30 citations. La page `app/views/axe_1_advanced_data.py` ouvre sur un encadré « À retenir » dont les chiffres suivent les filtres, puis affiche ces tableaux en dot plots Plotly. Son filtre propre, les familles de bases affichées, est un `st.segmented_control` (clé `axe1_familles` dans `st.session_state`), pas mis dans l'URL. La page est en anglais : elle remplace `header()`, `kpi()`, `population()` et `pct()` du socle par des versions anglaises définies dans la page ; seule la barre de filtres commune reste en français.
+
+
+## Axe 2 : Data Frameworks
+>>>>>>> e4218068641678e6427b41e1db0d5a9c6c3ce284
+
+
+## Axis 3: ML and LLM
+
+Four files, on the `axis-3` branch:
+
+- `notebooks/axe3_exploration.ipynb`: the exploration. Which questions exist in each year, model providers, learning AI, agent frameworks and model tracking, with the expected figures from the scoping note next to each result.
+- `src/so_ece/analysis/axe3_ml_llm.py`: the computations kept for the app, without Streamlit. One table per view: `models_used()`, `learn_ai_how()`, `agent_frameworks()`, `model_tracking()`; the indicator `learned_ai_share()` (every "Yes" answer to `LearnAI`) and its summary `learning_summary()`; the change `agent_frameworks_evolution()`, with the control group.
+- `tests/test_axe3_ml_llm.py`: checks exact matching, non-answers left out of the denominator, the counting of "Yes" answers, the empty population, and that the change ignores tools offered in only one year.
+- `app/views/axe_3_ml_llm.py`: the page. It computes nothing; it shows data/AI profiles next to other developers (`grouped_shares()`, `kpi()`, `evolution_figure()`) and puts the population under each view. The "Argument for the school" callout is computed, not hard-coded.
+
+<<<<<<< HEAD
 `so_ece/analysis/axe1_sql.py` calcule, sans Streamlit, la part de chaque base chez les profils data/IA et chez les autres devs, l'indicateur « au moins une base analytique », SQL comme langage et l'évolution 2025 → 2026. La marge suit la règle du cours, 2 × √(p(1−p)/n), et un écart n'est retenu que si les deux intervalles ne se chevauchent pas, avec au moins 30 citations. La page `app/views/axe_1_advanced_data.py` ouvre sur un encadré « À retenir » dont les chiffres suivent les filtres, puis affiche ces tableaux en dot plots Plotly. Son filtre propre, les familles de bases affichées, est un `st.segmented_control` (clé `axe1_familles` dans `st.session_state`), pas mis dans l'URL.
 
 
@@ -112,4 +154,8 @@ Four files, on the `axis-3` branch:
 
 Only the agent frameworks question exists in 2025 (`AIAgentOrchestration`, renamed by `data/harmonisation.csv`). Since the answer lists changed, the change only covers the 7 tools offered in both years (`ORCH_BOTH_YEARS`), with the interval on the difference from `compare.py`. Model tracking (n = 90 in Europe) is shown with a warning, and a callout reminds that scikit-learn and PyTorch are not in the questionnaire.
 
+=======
+Only the agent frameworks question exists in 2025 (`AIAgentOrchestration`, renamed by `data/harmonisation.csv`). Since the answer lists changed, the change only covers the 7 tools offered in both years (`ORCH_BOTH_YEARS`), with the interval on the difference from `compare.py`. Model tracking (n = 90 in Europe) is shown with a warning, and a callout reminds that scikit-learn and PyTorch are not in the questionnaire.
+
+>>>>>>> e4218068641678e6427b41e1db0d5a9c6c3ce284
 The page adds nothing to the cache or the session: it has no widget of its own and only follows the shared filters.
