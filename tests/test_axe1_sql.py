@@ -55,7 +55,7 @@ def test_comparaison_et_seuil_de_citations():
     assert t.loc["DuckDB", "citations_data"] == 40
     assert t.loc["DuckDB", "verdict"] == RELIABLE
     assert t.loc["Clickhouse", "verdict"] == TOO_FEW
-    assert t.loc["DuckDB", "family"] == "analytique"
+    assert t.loc["DuckDB", "family"] == "analytical"
 
 
 def test_utilisee_voulue_masque_appreciee_sous_30():
@@ -74,7 +74,6 @@ def test_evolution():
     t = evolution(before, after).set_index("item")
     assert math.isclose(t.loc["DuckDB", "gap"], 30.0)
     assert t.loc["DuckDB", "verdict"] == RELIABLE
-
 
 
 def test_sql_comme_langage():
