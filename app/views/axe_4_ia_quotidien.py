@@ -46,7 +46,7 @@ def describe(f: Filters) -> str:
 
 def population(n: int, year: int | str, who: str) -> None:
     """Population under a figure, with the same thresholds as the core (30: hidden, 100: caution)."""
-    st.caption(f"n = {n:,} · {year} · {who} · voluntary respondents to the Stack Overflow survey")
+    st.caption(f"n = {n:,} · {year} · {who} · volunteer respondents to the Stack Overflow survey")
     status = sample_status(n)
     if status == WARNING:
         st.caption(":orange[:material/warning: Fewer than 100 respondents: interpret with caution.]")
@@ -57,7 +57,6 @@ def population(n: int, year: int | str, who: str) -> None:
 st.title("4. AI in everyday work")
 st.markdown("**ECE question:** what should students learn to use AI well: checking its output, "
             "managing context, choosing their tools?")
-st.caption("Axis owner: Lyam (branch `axis-4`).")
 f = filter_bar()
 
 # These questions only exist in 2026 (except complex tasks, compared over both years).
@@ -217,14 +216,15 @@ with tabs[0]:
             st.metric("Among other developers", pct(p))
             population(n, YEAR, who_others)
     comparison_view("usage", note="Respondents who do not use AI are in the denominator, not in the chart.")
-    for_the_major("AI is part of everyday work, and data/AI profiles go further into agents and internal "
-                  "tools: a course that stops at general-purpose chats would already be behind.")
+    for_the_major("data/AI profiles use agents and internal tools more than other developers: this is "
+                  "consistent with a course that goes beyond general-purpose chats.")
 
 with tabs[1]:
     st.subheader("Which coding assistants and agents?")
     comparison_view("outils", top=10)
-    for_the_major("tools change fast (Cursor, Codex, Antigravity did not exist two years ago): "
-                  "teach a transferable method rather than one tool, practising on the two most widespread.")
+    for_the_major("respondents spread over several tools (in Europe, four are each cited by more than a quarter of them), "
+                  "and this question was only added to the survey in 2026: this suggests teaching a method that "
+                  "carries over from one tool to the next.")
 
 with tabs[2]:
     st.subheader("What do they do before using an AI answer?")
@@ -289,7 +289,7 @@ with tabs[5]:
             st.caption(f"**{r.group}**: {pct(r.share_2025)} (n = {thousands(r.n_2025)}) → {pct(r.share_2026)} "
                        f"(n = {thousands(r.n_2026)}) · gap {points(r.diff)} ± {one(r.ci)} ({verdict})")
         st.caption(f"AI users who find it good or very good at complex tasks · 2025 and 2026 · {who} · "
-                   "voluntary respondents to the Stack Overflow survey")
+                   "volunteer respondents to the Stack Overflow survey")
         if len(ok) == 2 and ok["significant"].all() and abs(ok["diff"].iloc[0] - ok["diff"].iloc[1]) < ok["ci"].max():
             st.caption("Similar rise among data/AI profiles and other developers: AI (or the way people judge it) "
                        "is improving for everyone, not an effect specific to data jobs.")
