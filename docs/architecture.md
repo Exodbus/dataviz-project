@@ -50,7 +50,7 @@ app/views/*.py             affichage : indicateurs, graphiques, tableaux, avec l
 | Navigation | `app/streamlit_app.py` : `st.navigation` |
 | Accueil | `app/views/accueil.py` |
 | Axes 1 à 5 | `app/views/axe_*.py`, gabarit commun `app/ui_axis.py` : `header()`, `starter_view()` |
-| Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `compare_populations()`, `by_role()`, `by_experience()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
+| Axe 1 : Advanced Data (SQL) | `so_ece/analysis/axe1_sql.py` : `analytical_share()`, `sql_language_share()`, `compare_populations()`, `used_vs_wanted()`, `evolution()` ; `app/views/axe_1_advanced_data.py` ; `tests/test_axe1_sql.py` ; `notebooks/axe1_exploration.ipynb` |
 | Exploration | `notebooks/` (un notebook par axe) |
 | Vérification des chiffres de la note | `scripts/figures_note.py` |
 | Axe 2 : Data Frameworks | `so_ece/analysis/axe2_frameworks.py` : `parts_outils()`, `comparer_populations()`, `evolution()`, `outils_comparables()`, `nouveaux_en_2026()`, `jupyter()` ; `app/views/axe_2_data_frameworks.py` ; `tests/test_axe2_frameworks.py` ; `notebooks/axe2_exploration.ipynb` |
@@ -96,7 +96,7 @@ L'avertissement sur Docker vient de `warnings_for()`. Spark, Airflow, Kafka et d
 
 ## Axe 1 : Advanced Data (SQL)
 
-`so_ece/analysis/axe1_sql.py` calcule, sans Streamlit, la part de chaque base chez les profils data/IA et chez les autres devs, l'indicateur « au moins une base analytique » et l'évolution 2025 → 2026 ; `by_role()` et `by_experience()` donnent la même part par rôle et par tranche d'expérience. La marge suit la règle du cours, 2 × √(p(1−p)/n), et un écart n'est retenu que si les deux intervalles ne se chevauchent pas, avec au moins 30 citations. La page `app/views/axe_1_advanced_data.py` affiche ces tableaux avec Plotly (dot plots et barres avec marges). Son filtre propre, l'indicateur des vues par rôle et par expérience, est un `st.selectbox` (clé `axe1_indicateur` dans `st.session_state`), pas mis dans l'URL.
+`so_ece/analysis/axe1_sql.py` calcule, sans Streamlit, la part de chaque base chez les profils data/IA et chez les autres devs, l'indicateur « au moins une base analytique », SQL comme langage et l'évolution 2025 → 2026. La marge suit la règle du cours, 2 × √(p(1−p)/n), et un écart n'est retenu que si les deux intervalles ne se chevauchent pas, avec au moins 30 citations. La page `app/views/axe_1_advanced_data.py` ouvre sur un encadré « À retenir » dont les chiffres suivent les filtres, puis affiche ces tableaux en dot plots Plotly. Son filtre propre, les familles de bases affichées, est un `st.segmented_control` (clé `axe1_familles` dans `st.session_state`), pas mis dans l'URL.
 
 ## Axe 3 : ML et LLM
 
