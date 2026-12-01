@@ -127,7 +127,7 @@ ECE question: what must be learned to use AI well? All the views cover 2026
   trust (`AITrust`), costly errors (`Disruption`), context (`ContextWork`), plus `check_by_experience()`
   (the checking gap at equal experience) and `complex_evolution()` (`AIComplex`, 2025 → 2026).
 - **Denominator:** answers without information ("I don't use AI tools", "Other") are not plotted but stay
-  in n. The labels are translated by `LABELS_FR`; tool names stay in English.
+  in n. Answers get a short English label from `LABELS`; tool names stay as they are.
 - **Rigour:** view hidden below 30 data/AI profiles, experience band hidden below 30, harmonisation warning
   for `AIComplex` read from `data/harmonisation.csv`. The "Key takeaways" banner is recomputed with the current filters.
 - **Reading complex tasks:** the 2025 → 2026 rise is the same among other developers (+20.3 against +21.3 points):
