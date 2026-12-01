@@ -22,7 +22,7 @@ from so_ece.analysis.axe1_sql import (
     used_vs_wanted,
 )
 from so_ece.harmonise import warnings_for
-from so_ece.labels import sample_status
+from so_ece.labels import HIDDEN, WARNING, sample_status
 from so_ece.population import Filters
 from ui_charts import CONTROL, MAIN
 from ui_components import harmonisation_warnings
@@ -55,16 +55,16 @@ def population(n: int, year: int | str, who: str) -> None:
     """Population sous un chiffre, avec les mêmes seuils que le socle (30 : masqué, 100 : prudence)."""
     st.caption(f"n = {n:,} · {year} · {who} · voluntary respondents to the Stack Overflow survey")
     status = sample_status(n)
-    if status == "avertissement":
+    if status == WARNING:
         st.caption(":orange[:material/warning: Fewer than 100 respondents: interpret with caution.]")
-    elif status == "masqué":
+    elif status == HIDDEN:
         st.caption(":red[:material/visibility_off: Fewer than 30 respondents: figure hidden.]")
 
 
 def kpi(label: str, value: float, n: int, year: int, who: str, help: str | None = None) -> None:
     """Carte indicateur avec sa population ; valeur masquée sous 30 répondants."""
     with st.container(border=True):
-        st.metric(label, pct(value) if sample_status(n) != "masqué" else "—", help=help)
+        st.metric(label, pct(value) if sample_status(n) != HIDDEN else "—", help=help)
         population(n, year, who)
 
 
@@ -138,7 +138,7 @@ def dumbbell(t: pd.DataFrame, left: str, right: str, left_name: str, right_name:
 
 
 # moins de 30 répondants avec ces filtres : st.stop() arrête le script, rien n'est affiché après
-if sample_status(n_data) == "masqué":
+if sample_status(n_data) == HIDDEN:
     st.warning("Fewer than 30 data/AI profiles answered the question with these filters: views hidden.")
     st.stop()
 

@@ -1,42 +1,47 @@
-"""Formats d'affichage et règle « population sous chaque chiffre »."""
+"""Display formats and the "population under every number" rule."""
 
 from __future__ import annotations
 
 import math
 
-MIN_SHOW = 30  # en dessous : masqué
-MIN_SAFE = 100  # en dessous : affiché avec avertissement
+MIN_SHOW = 30  # below: hidden
+MIN_SAFE = 100  # below: shown with a warning
+
+# Values returned by sample_status(): compare against these constants, never against a literal string.
+HIDDEN = "hidden"
+WARNING = "warning"
+OK = "ok"
 
 
 def pct(x: float, digits: int = 1) -> str:
     if x is None or math.isnan(x):
         return "—"
-    return f"{x:.{digits}f}".replace(".", ",") + " %"
+    return f"{x:.{digits}f}%"
 
 
 def points(x: float, digits: int = 1) -> str:
     if x is None or math.isnan(x):
         return "—"
     sign = "+" if x > 0 else ("−" if x < 0 else "")
-    return f"{sign}{abs(x):.{digits}f}".replace(".", ",") + " pt"
+    return f"{sign}{abs(x):.{digits}f} pt"
 
 
 def delta(x: float, digits: int = 1) -> str:
-    """Delta pour st.metric : tiret ASCII en tête, pour que Streamlit colore la baisse en rouge."""
-    return f"{x:+.{digits}f}".replace(".", ",") + " pt"
+    """Delta for st.metric: ASCII minus sign first, so Streamlit colours a drop in red."""
+    return f"{x:+.{digits}f} pt"
 
 
 def thousands(n: int) -> str:
-    return f"{n:,}".replace(",", " ")
+    return f"{n:,}"
 
 
 def population_label(n: int, year: int | str, population: str) -> str:
-    return f"n = {thousands(n)} · {year} · {population} · répondants volontaires du sondage Stack Overflow"
+    return f"n = {thousands(n)} · {year} · {population} · volunteer respondents to the Stack Overflow survey"
 
 
 def sample_status(n: int) -> str:
     if n < MIN_SHOW:
-        return "masqué"
+        return HIDDEN
     if n < MIN_SAFE:
-        return "avertissement"
-    return "ok"
+        return WARNING
+    return OK

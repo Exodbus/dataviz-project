@@ -1,4 +1,4 @@
-"""Comparaisons 2025 -> 2026 et profils data/IA -> autres développeurs, avec marge d'incertitude."""
+"""2025 -> 2026 and data/AI profiles -> other developers comparisons, with a margin of error."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ Z95 = 1.96
 
 
 def diff_ci(p1: float, n1: int, p2: float, n2: int) -> float:
-    """Demi-largeur de l'intervalle à 95 % de l'écart entre deux parts (en points).
+    """Half-width of the 95 % interval of the difference between two shares (in points).
 
-    Approximation normale pour deux proportions indépendantes, comme dans la note de cadrage.
+    Normal approximation for two independent proportions, as in the scoping note.
     """
     if not n1 or not n2 or math.isnan(p1) or math.isnan(p2):
         return float("nan")
@@ -23,7 +23,7 @@ def diff_ci(p1: float, n1: int, p2: float, n2: int) -> float:
 
 
 def compare_items(df_a: pd.DataFrame, df_b: pd.DataFrame, col: str, items: list[str]) -> pd.DataFrame:
-    """Pour chaque item : part dans A, part dans B, écart B - A, intervalle et significativité."""
+    """For each item: share in A, share in B, difference B - A, interval and significance."""
     rows = []
     for item in items:
         pa, na = share(df_a, col, item)

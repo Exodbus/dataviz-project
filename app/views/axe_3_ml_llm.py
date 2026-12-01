@@ -25,20 +25,18 @@ from so_ece.analysis.axe3_ml_llm import (
     model_tracking,
     models_used,
 )
-from so_ece.labels import pct, sample_status
+from so_ece.labels import HIDDEN, pct, sample_status
 from ui_axis import header
 from ui_charts import evolution_figure, grouped_shares
 from ui_components import kpi, population
 from ui_data import other_devs, profiles_for
 
 f = header(
-    "3. ML et LLM",
+    "3. ML and LLM",
     "Which models and which ML / LLM engineering tools should be taught?",
     "axis-3",
     "Alexandre",
 )
-
-HIDDEN = "masqué"  # value returned by labels.sample_status() under 30 respondents
 
 # Short labels for the ways of learning AI (display only; the computations keep the survey wording).
 LEARN_HOW_SHORT = {

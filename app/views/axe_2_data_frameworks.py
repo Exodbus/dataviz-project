@@ -14,7 +14,7 @@ from so_ece.analysis.axe2_frameworks import (
     parts_outils,
 )
 from so_ece.harmonise import warnings_for
-from so_ece.labels import delta, pct, points, sample_status
+from so_ece.labels import HIDDEN, delta, pct, points, sample_status
 from ui_axis import header
 from ui_charts import MAIN, grouped_shares
 from ui_components import harmonisation_warnings, kpi, population
@@ -79,7 +79,7 @@ with k2:
         population(int(j["n_b"]), 2026, f.describe())
 with k3:
     premier = cloud.iloc[0]
-    titre = f"1er cloud : {premier['outil']}" if sample_status(int(premier["n"])) != "masqué" else "1er cloud"
+    titre = f"1er cloud : {premier['outil']}" if sample_status(int(premier["n"])) != HIDDEN else "1er cloud"
     kpi(titre, premier["part"], int(premier["n"]), annee, f.describe())
 
 constat, explorer, donnees = st.tabs(["Le constat", "Explorer", "Données"])
@@ -93,7 +93,7 @@ with constat:
     else:
         t = comparer_populations(data, autres, GROUPES["Outillage Python"]).set_index("outil")
         n_data, n_autres = int(t["n_data"].iloc[0]), int(t["n_autres"].iloc[0])
-        if sample_status(n_data) == "masqué":
+        if sample_status(n_data) == HIDDEN:
             st.warning("Moins de 30 profils data ont répondu avec ces filtres : graphique masqué.")
         else:
             st.subheader(f"uv : {pct(t.loc['uv', 'part_data'])} des profils data, "
@@ -129,7 +129,7 @@ with explorer:
         longs = []
         for nom, df, qui in series:
             p = parts_outils(df, outils)
-            if sample_status(int(p["n"].iloc[0])) != "masqué":
+            if sample_status(int(p["n"].iloc[0])) != HIDDEN:
                 longs.append(p.rename(columns={"outil": "item", "part": "share"}).assign(series=nom))
         if longs:
             st.plotly_chart(grouped_shares(pd.concat(longs)))

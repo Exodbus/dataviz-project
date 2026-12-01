@@ -1,7 +1,7 @@
-"""Questions à choix multiples : découpage sur « ; » et correspondance exacte.
+"""Multiple-choice questions: split on ";" and exact matching.
 
-Règle de la note de cadrage : on compare les réponses mot pour mot après découpage.
-Une recherche de texte (str.contains) compterait « MicroPython » comme « Python ».
+Rule from the scoping note: answers are compared word for word after splitting.
+A text search (str.contains) would count "MicroPython" as "Python".
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ def split_multi(cell: str) -> list[str]:
 
 
 def respondents(df: pd.DataFrame, col: str) -> pd.Series:
-    """Réponses non vides d'une question : c'est le dénominateur de toutes les parts."""
+    """Non-empty answers to a question: the denominator of every share."""
     return df[col].dropna()
 
 
@@ -25,7 +25,7 @@ def has_item(answers: pd.Series, item: str) -> pd.Series:
 
 
 def share(df: pd.DataFrame, col: str, item: str) -> tuple[float, int]:
-    """Part (en %) des répondants à la question qui ont coché `item`, et effectif n."""
+    """Share (in %) of respondents to the question who ticked `item`, and the sample size n."""
     answers = respondents(df, col)
     n = len(answers)
     if n == 0:
@@ -34,7 +34,7 @@ def share(df: pd.DataFrame, col: str, item: str) -> tuple[float, int]:
 
 
 def shares_table(df: pd.DataFrame, col: str) -> pd.DataFrame:
-    """Toutes les réponses d'une question, avec leur part et l'effectif commun n."""
+    """All the answers to a question, with their share and the common sample size n."""
     answers = respondents(df, col)
     n = len(answers)
     counts = answers.map(split_multi).explode().value_counts()
@@ -46,7 +46,7 @@ def shares_table(df: pd.DataFrame, col: str) -> pd.DataFrame:
 
 
 def admired(df: pd.DataFrame, have_col: str, want_col: str, item: str, min_users: int = 30) -> tuple[float, int]:
-    """Parmi les utilisateurs de `item`, part qui veut continuer. NaN sous `min_users` utilisateurs."""
+    """Among users of `item`, share who want to keep using it. NaN below `min_users` users."""
     both = df[[have_col, want_col]].dropna()
     users = both[has_item(both[have_col], item)]
     if len(users) < min_users:

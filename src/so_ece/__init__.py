@@ -1,5 +1,5 @@
-"""Socle commun : chargement, harmonisation, population et analyses.
+"""Shared foundation: loading, harmonisation, population and analyses.
 
-Ce paquet ne dépend pas de Streamlit : toute la logique d'analyse vit ici,
-l'interface (dossier app/) ne fait qu'appeler ces fonctions et afficher.
+This package does not depend on Streamlit: all the analysis logic lives here,
+the interface (app/ folder) only calls these functions and displays the results.
 """
