@@ -9,13 +9,17 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from so_ece.analysis.axe1_sql import (
+    INDICATORS,
     RELIABLE,
     analytical_share,
+    by_experience,
+    by_role,
     compare_populations,
     evolution,
     used_vs_wanted,
 )
 from so_ece.labels import pct, sample_status
+from so_ece.population import EXP_BANDS
 from ui_axis import header
 from ui_charts import CONTROL, MAIN
 from ui_components import kpi, population
@@ -67,6 +71,10 @@ def dumbbell(t: pd.DataFrame, left: str, right: str, left_name: str, right_name:
     # axe y catégoriel : la ligne k est en y = k, donc la séparation est à n_analytiques - 0,5
     n_analytical = int((t["family"] == "analytique").sum())
     fig.add_hline(y=n_analytical - 0.5, line=dict(color="#888", width=1, dash="dash"))
+    # étiquettes collées au bord droit (xref="paper" : 1 = bord droit du graphique)
+    for dy, label in [(0.3, "▲ transactionnelles"), (-0.3, "▼ analytiques")]:
+        fig.add_annotation(x=1, xref="paper", xanchor="right", y=n_analytical - 0.5 + dy,
+                           text=label, showarrow=False, font=dict(size=11, color="#888"))
     fig.update_layout(
         height=470, margin=dict(l=10, r=10, t=30, b=10),
         xaxis=dict(title="% des répondants à la question", rangemode="tozero"),
@@ -123,6 +131,66 @@ else:
 population(n_data, year, who_data)
 if f.others:
     population(n_oth, year, who_others)
+
+# --- filtre propre à la page : l'indicateur des vues par rôle et par expérience ---
+st.subheader("Qui utilise le SQL analytique ?")
+# key : la valeur choisie est gardée dans st.session_state["axe1_indicateur"] entre deux reruns
+indicator = st.selectbox("Indicateur", INDICATORS, key="axe1_indicateur",
+                         help="« Au moins une base analytique » ou une base précise.")
+
+# --- par rôle ---
+st.markdown("**Par rôle**")
+roles = by_role(data, indicator)
+shown = roles[roles["n"] >= 30]           # sous 30 répondants : rôle masqué
+hidden = roles[roles["n"] < 30]
+if shown.empty:
+    st.info("Aucun rôle n'a 30 répondants avec ces filtres.")
+else:
+    t = shown.iloc[::-1]  # barh : la 1re ligne est dessinée en bas, on inverse pour avoir le max en haut
+    fig = go.Figure(go.Bar(
+        x=t["share"], y=t["role"], orientation="h", marker_color=MAIN,
+        error_x=dict(type="data", array=t["margin"], color="#6b6b6b", thickness=1.2, width=4),  # ± marge
+        # valeur écrite dans la barre, à gauche, pour ne pas chevaucher le trait de la marge
+        text=[pct(v) for v in t["share"]], textposition="inside", insidetextanchor="start",
+        textfont=dict(color="white"),
+        hovertext=[f"<b>{r.role}</b><br>{pct(r.share)} ± {r.margin:.1f} (n = {r.n})" for r in t.itertuples()],
+        hoverinfo="text",
+    ))
+    fig.update_layout(height=60 * len(t) + 120, margin=dict(l=10, r=40, t=10, b=10),
+                      xaxis=dict(title=f"{indicator} : % des répondants", rangemode="tozero"))
+    st.plotly_chart(fig)
+    st.caption(
+        f"Profils data/IA, {year}, par rôle. Trait gris : marge d'erreur (règle du cours). "
+        + (f"Masqués (moins de 30 répondants) : {', '.join(f'{r} ({n})' for r, n in zip(hidden['role'], hidden['n']))}. "
+           if len(hidden) else "")
+        + "La plupart des rôles ont moins de 100 répondants : à lire avec prudence."
+    )
+
+# --- par expérience ---
+st.markdown("**Par expérience : profils data/IA contre autres développeurs**")
+if f.exp_bands:
+    # la barre de filtres a déjà réduit l'expérience : la comparaison par tranche n'a plus de sens
+    st.info("La vue par expérience compare les tranches : retirez le filtre « Expérience professionnelle ».")
+else:
+    ex = by_experience(data, others, indicator, EXP_BANDS)
+    fig = go.Figure()
+    series = [("data/IA", f"Profils data/IA", MAIN)] + ([("autres", "Autres développeurs", CONTROL)] if f.others else [])
+    for pop_name, label, color in series:
+        t = ex[(ex["population"] == pop_name) & (ex["n"] >= 30)]
+        # barmode="group" (plus bas) : une barre par population dans chaque tranche
+        fig.add_trace(go.Bar(
+            x=t["band"], y=t["share"], name=label, marker_color=color,
+            error_y=dict(type="data", array=t["margin"], color="#6b6b6b", thickness=1.2, width=4),
+            hovertext=[f"<b>{label}</b> · {r.band}<br>{pct(r.share)} ± {r.margin:.1f} (n = {r.n})" for r in t.itertuples()],
+            hoverinfo="text",
+        ))
+    fig.update_layout(barmode="group", height=380, margin=dict(l=10, r=10, t=30, b=10),
+                      yaxis=dict(title=f"{indicator} : %", rangemode="tozero"),
+                      legend=dict(orientation="h", y=1.1, x=0))
+    st.plotly_chart(fig)
+    n_bands = ", ".join(f"{b} : {n}" for b, n in zip(ex[ex["population"] == "data/IA"]["band"], ex[ex["population"] == "data/IA"]["n"]))
+    st.caption(f"{year}, par tranche d'expérience professionnelle. Profils data/IA : n = {n_bands}. "
+               "Trait gris : marge d'erreur. Une tranche sous 30 répondants n'est pas affichée.")
 
 # --- utilisée ou voulue ---
 st.subheader("Utilisée ou voulue ?")
