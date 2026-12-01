@@ -119,6 +119,24 @@ def view_table(key: str, data: pd.DataFrame, others: pd.DataFrame, top: int | No
     return compare_groups(data, others, column, exclude, top)
 
 
+
+# --- Page filter: order of the answers and significant gaps only ------------------------------
+ORDERS = ("Most cited", "Largest gaps")
+
+
+def arrange(t: pd.DataFrame, order: str = "Most cited", significant_only: bool = False) -> pd.DataFrame:
+    """Order the rows of a view table, and optionally keep only the significant gaps.
+
+    "Most cited": decreasing share among data/AI profiles (order of compare_groups).
+    "Largest gaps": decreasing absolute gap with other developers, whatever its direction.
+    """
+    if significant_only:
+        t = t[t["significant"]]
+    if order == "Largest gaps":
+        t = t.reindex(t["diff"].abs().sort_values(ascending=False).index)
+    return t.reset_index(drop=True)
+
+
 # --- Usage view -----------------------------------------------------------------------------
 def usage_summary(data: pd.DataFrame, others: pd.DataFrame) -> dict[str, tuple[float, int]]:
     """Share using AI at work, and share using agents, for each group."""
