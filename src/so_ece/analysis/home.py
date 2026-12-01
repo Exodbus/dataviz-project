@@ -1,14 +1,14 @@
-"""Tableau de la page d'accueil.
+"""Home page table.
 
-Pour chaque technologie suivie : part d'utilisateurs 2025 et 2026 chez les profils data/IA,
-écart avec son intervalle à 95 %, part désirée et appréciée pour chaque année,
-et la même évolution chez les autres développeurs (groupe de contrôle).
+For each tracked technology: share of users in 2025 and 2026 among data/AI profiles,
+difference with its 95 % interval, wanted and admired share for each year,
+and the same change among other developers (control group).
 
-Le groupe de contrôle sert à distinguer une vraie tendance des profils data/IA d'un simple
-changement d'échantillon entre les deux éditions du sondage (49 191 répondants en 2025, 30 903 en 2026).
-On calcule l'écart net = écart des profils data/IA − écart des autres développeurs, avec son
-intervalle à 95 % : une évolution n'est dite « propre aux profils data/IA » que si cet écart net
-est lui-même significatif.
+The control group separates a real trend among data/AI profiles from a mere change of sample
+between the two editions of the survey (49,191 respondents in 2025, 30,903 in 2026).
+We compute the net difference = difference for data/AI profiles − difference for other developers,
+with its 95 % interval: a change is called "specific to data/AI profiles" only if this net
+difference is itself significant.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from .multi import admired, has_item
 
 
 def share_want(df: pd.DataFrame, have_col: str, item: str) -> tuple[float, int]:
-    """Part qui veut travailler avec `item` l'an prochain, parmi les répondants à la question « utilisée »."""
+    """Share who want to work with `item` next year, among respondents to the "used" question."""
     base = df[df[have_col].notna()]
     if not len(base):
         return float("nan"), 0
@@ -32,24 +32,24 @@ def share_want(df: pd.DataFrame, have_col: str, item: str) -> tuple[float, int]:
 
 
 def net_ci(ci: float, o_ci: float) -> float:
-    """Intervalle à 95 % de l'écart net (échantillons indépendants : les variances s'additionnent)."""
+    """95 % interval of the net difference (independent samples: the variances add up)."""
     return math.sqrt(ci**2 + o_ci**2)
 
 
 def relative_change(a: float, b: float) -> float:
-    """Évolution en proportion de l'usage de départ (en %), NaN si l'usage de départ est nul."""
+    """Change relative to the starting usage (in %), NaN if the starting usage is zero."""
     return (b / a - 1) * 100 if a else float("nan")
 
 
 def trend_reading(sig: bool, diff: float, o_sig: bool, o_diff: float, net: float, net_margin: float) -> str:
-    """Lecture en une expression de l'évolution des profils data/IA, comparée au groupe de contrôle."""
+    """One-phrase reading of the change among data/AI profiles, compared with the control group."""
     if not sig:
-        return "Dans la marge d'incertitude"
+        return "Within the margin of error"
     if abs(net) <= net_margin:
-        return "Aussi chez les autres devs (tendance générale ou effet d'échantillon)"
+        return "Also among other devs (general trend or sample effect)"
     if o_sig and (diff > 0) == (o_diff > 0):
-        return "Plus marquée chez les profils data/IA"
-    return "Propre aux profils data/IA"
+        return "Stronger among data/AI profiles"
+    return "Specific to data/AI profiles"
 
 
 def home_table(d25: pd.DataFrame, d26: pd.DataFrame, o25: pd.DataFrame, o26: pd.DataFrame) -> pd.DataFrame:
@@ -88,7 +88,7 @@ def home_table(d25: pd.DataFrame, d26: pd.DataFrame, o25: pd.DataFrame, o26: pd.
 
 
 def strongest(t: pd.DataFrame, direction: str) -> pd.Series | None:
-    """Plus forte hausse (direction='up') ou baisse ('down') significative, ou None."""
+    """Strongest significant rise (direction='up') or drop ('down'), or None."""
     sig = t[t["significant"]]
     sig = sig[sig["diff"] > 0] if direction == "up" else sig[sig["diff"] < 0]
     if sig.empty:

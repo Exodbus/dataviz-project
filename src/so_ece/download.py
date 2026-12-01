@@ -1,10 +1,10 @@
-"""Téléchargement des données brutes, vérifiées par SHA-256.
+"""Download of the raw data, checked with SHA-256.
 
-Utilisé par scripts/download.py (en local) et par l'app elle-même quand data/raw/ est vide
-(déploiement sur Streamlit Community Cloud, qui ne lance aucun script avant l'app).
+Used by scripts/download.py (locally) and by the app itself when data/raw/ is empty
+(deployment on Streamlit Community Cloud, which runs no script before the app).
 
-Les fichiers sont stockés avec Git LFS sur GitHub : on passe par media.githubusercontent.com,
-jamais par le lien « raw », qui ne renvoie qu'un pointeur LFS.
+The files are stored with Git LFS on GitHub: we go through media.githubusercontent.com,
+never through the "raw" link, which only returns an LFS pointer.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .paths import RAW_DIR
 
 BASE = "https://media.githubusercontent.com/media/StackExchange/Survey/main/packages/archive"
 
-# chemin local (dans data/raw/) -> (URL, SHA-256 attendu)
+# local path (in data/raw/) -> (URL, expected SHA-256)
 FILES = {
     "2026/survey_results_public.csv": (
         f"{BASE}/2026/survey_results_public.csv",
@@ -52,17 +52,17 @@ def sha256(path: Path) -> str:
 
 
 def missing_files(raw_dir: Path = RAW_DIR) -> list[str]:
-    """Fichiers absents de data/raw/ (vérification rapide, sans recalculer les empreintes)."""
+    """Files missing from data/raw/ (quick check, without recomputing the checksums)."""
     return [name for name in FILES if not (raw_dir / name).exists()]
 
 
 def ensure_data(raw_dir: Path = RAW_DIR, log: Callable[[str], None] = print, verify_existing: bool = True) -> None:
-    """Télécharge les fichiers manquants ou altérés. Lève ChecksumError si une empreinte ne correspond pas."""
+    """Downloads missing or altered files. Raises ChecksumError if a checksum does not match."""
     for name, (url, expected) in FILES.items():
         target = raw_dir / name
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists() and (not verify_existing or sha256(target) == expected):
-            log(f"ok     {name} (déjà présent)")
+            log(f"ok     {name} (already there)")
             continue
         log(f"get    {name} ...")
         tmp = target.with_suffix(target.suffix + ".part")
@@ -70,6 +70,6 @@ def ensure_data(raw_dir: Path = RAW_DIR, log: Callable[[str], None] = print, ver
         got = sha256(tmp)
         if got != expected:
             tmp.unlink(missing_ok=True)
-            raise ChecksumError(f"{name} : empreinte {got} au lieu de {expected}")
+            raise ChecksumError(f"{name}: checksum {got} instead of {expected}")
         tmp.replace(target)
         log(f"ok     {name}")

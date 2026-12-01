@@ -1,8 +1,8 @@
-"""Couche de cache de l'interface : les données sont chargées et harmonisées une seule fois.
+"""Cache layer of the interface: the data is loaded and harmonised only once.
 
-Ce qui est en cache (st.cache_data) : chaque année harmonisée, les sous-populations filtrées
-et le tableau de l'accueil. Ce qui est en session : les filtres, stockés dans l'URL
-(st.query_params) pour pouvoir partager une vue.
+What is cached (st.cache_data): each harmonised year, the filtered sub-populations
+and the home page table. What is in the session: the filters, stored in the URL
+(st.query_params) so that a view can be shared.
 """
 
 from __future__ import annotations
@@ -24,18 +24,18 @@ def _download_lock() -> threading.Lock:
 
 
 def ensure_raw_data() -> None:
-    """Télécharge les données si data/raw/ est incomplet (premier lancement, déploiement)."""
+    """Downloads the data if data/raw/ is incomplete (first launch, deployment)."""
     if not missing_files():
         return
     with _download_lock():
-        if not missing_files():  # une autre session vient de le faire
+        if not missing_files():  # another session just did it
             return
-        with st.status("Premier lancement : téléchargement des données (≈ 250 Mo, une seule fois)…", expanded=True) as box:
+        with st.status("First launch: downloading the data (≈ 250 MB, only once)…", expanded=True) as box:
             ensure_data(log=box.write, verify_existing=False)
-            box.update(label="Données téléchargées et vérifiées", state="complete", expanded=False)
+            box.update(label="Data downloaded and checked", state="complete", expanded=False)
 
 
-@st.cache_data(show_spinner="Chargement des données…")
+@st.cache_data(show_spinner="Loading the data…")
 def get_year(year: int) -> pd.DataFrame:
     if missing_files():
         ensure_data(log=lambda _msg: None, verify_existing=False)
@@ -54,7 +54,7 @@ def other_devs_cached(year: int, region: str, exp_bands: tuple[str, ...]) -> pd.
 
 @st.cache_data
 def france_all_devs(year: int) -> pd.DataFrame:
-    d = apply_region(get_year(year), "Monde")
+    d = apply_region(get_year(year), "World")
     return d[d["Country"] == "France"]
 
 
@@ -69,12 +69,12 @@ def home_cached(region: str, groups: tuple[str, ...], exp_bands: tuple[str, ...]
 
 
 def profiles_for(year: int, f: Filters) -> pd.DataFrame:
-    """Profils data/IA de l'année, selon les filtres."""
+    """Data/AI profiles of the year, according to the filters."""
     return data_profiles(year, f.region, f.groups, f.exp_bands)
 
 
 def other_devs(year: int, f: Filters) -> pd.DataFrame:
-    """Groupe de comparaison : autres développeurs, même région, même expérience."""
+    """Comparison group: other developers, same region, same experience."""
     return other_devs_cached(year, f.region, f.exp_bands)
 
 
