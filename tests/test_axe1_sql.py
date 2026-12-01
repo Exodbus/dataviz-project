@@ -48,6 +48,13 @@ def test_verdict():
     assert verdict(5.4, 331, 1.1, 5054, citations=18) == TOO_FEW
 
 
+def test_verdict_sur_la_difference():
+    # DuckDB, Europe : 13,5 % (n = 733) puis 19,9 % (n = 331), écart 6,4 points.
+    # Marges 2,5 et 4,4 : les intervalles se chevauchent (6,4 < 6,9), mais la marge
+    # de la différence vaut √(2,5² + 4,4²) ≈ 5,1 < 6,4 : l'écart est fiable
+    assert verdict(19.9, 331, 13.5, 733, citations=66) == RELIABLE
+
+
 def test_comparaison_et_seuil_de_citations():
     data = pd.DataFrame({"DatabasesHaveWorkedWith": ["DuckDB"] * 40 + ["PostgreSQL"] * 60 + ["Clickhouse"] * 5})
     others = pd.DataFrame({"DatabasesHaveWorkedWith": ["PostgreSQL"] * 100})

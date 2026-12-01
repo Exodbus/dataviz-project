@@ -3,9 +3,8 @@
 Pas de calcul ici, tout vient de src/so_ece/analysis/axe1_sql.py. La page récupère
 les populations filtrées, dessine avec Plotly et ajoute les légendes.
 
-Page entièrement en anglais : elle n'utilise pas header(), kpi(), population() ni pct()
-du socle (en français) mais leurs équivalents anglais définis plus bas. Seule la barre
-de filtres, commune à toutes les pages, reste celle du socle.
+Les petits outils d'affichage (kpi, population, pct, describe) sont redéfinis plus bas
+pour garder la page indépendante du gabarit commun ; la barre de filtres vient du socle.
 """
 
 import pandas as pd
@@ -34,9 +33,7 @@ WANTED = "#e07b00"  # voulues
 LIGHT = "#9cc0ee"   # 2025
 USED = "#8a8a8a"    # utilisées
 
-# --- versions anglaises des petits outils du socle (ui_axis, ui_components, labels) ---
-# valeurs des filtres du socle (en français) -> texte affiché en anglais
-EN = {"Monde": "World", "0-5 ans": "0-5 years", "6-10 ans": "6-10 years", "Plus de 10 ans": "Over 10 years"}
+# --- petits outils d'affichage de la page (équivalents de ui_components et labels) ---
 
 
 def pct(x: float, digits: int = 1) -> str:
@@ -45,10 +42,10 @@ def pct(x: float, digits: int = 1) -> str:
 
 
 def describe(f: Filters) -> str:
-    """Équivalent anglais de Filters.describe() : rôles · expérience · région."""
+    """Comme Filters.describe() : rôles · expérience · région."""
     who = ", ".join(f.groups) if f.groups else "data/AI profiles"
-    exp = f" · {', '.join(EN.get(e, e) for e in f.exp_bands)}" if f.exp_bands else ""
-    return f"{who}{exp} · {EN.get(f.region, f.region)}"
+    exp = f" · {', '.join(f.exp_bands)}" if f.exp_bands else ""
+    return f"{who}{exp} · {f.region}"
 
 
 def population(n: int, year: int | str, who: str) -> None:
@@ -80,7 +77,7 @@ year = f.level_year
 data = profiles_for(year, f)    # profils data/IA (en cache, cf. ui_data)
 others = other_devs(year, f)    # groupe de contrôle : même région, même expérience
 who_data = describe(f)
-who_others = f"other developers · {EN.get(f.region, f.region)}"
+who_others = f"other developers · {f.region}"
 
 # tous les chiffres de la page, calculés une fois
 p_data, n_data = analytical_share(data)
@@ -218,15 +215,17 @@ if f.others:
                              f"Data/AI profiles (n = {n_data:,})", CONTROL, MAIN, hover))
     reliable = t[(t["family"] == "analytical") & (t["verdict"] == RELIABLE)]["item"].tolist()
     st.caption(
-        "A gap is reliable when the intervals (share ± 2 × √(p(1−p)/n)) do not overlap, "
+        "A gap is reliable when it exceeds the margin of the difference, 2 × √(p₁(1−p₁)/n₁ + p₂(1−p₂)/n₂), "
         "and only from 30 citations. "
-        + (f"Reliable gap here for: {', '.join(reliable)}." if "analytical" in keep else "")
+        + ("" if "analytical" not in keep else
+           f"Reliable gap here for: {', '.join(reliable)}." if reliable else
+           "No reliable gap among analytical databases with these filters.")
     )
 else:
     # toggle désactivé : left = right, un seul point par base
     st.plotly_chart(dumbbell(t, "share_data", "share_data", "", f"Data/AI profiles (n = {n_data:,})",
                              MAIN, MAIN, hover))
-    st.caption("Turn on \"Comparer aux autres développeurs\" in the filter bar to see the gap with other developers.")
+    st.caption("Turn on \"Compare with other developers\" in the filter bar to see the gap with other developers.")
 population(n_data, year, who_data)
 if f.others:
     population(n_oth, year, who_others)
@@ -261,15 +260,29 @@ if f.compare:
         for i, r in zip(ev.index, ev.itertuples())
     }
     st.plotly_chart(dumbbell(t, "share_before", "share_after", "2025", "2026", LIGHT, MAIN, hover))
-    moved = t[t["verdict"] == RELIABLE]["item"].tolist()
-    st.caption(
-        f"Reliable change for: {', '.join(moved)}." if moved else
-        "No reliable change with these sample sizes: the gaps stay within the margins. "
-        "Try the Monde (world) region, where the sample is larger."
-    )
+    moved = t[t["verdict"] == RELIABLE]
+    if moved.empty:
+        st.caption("No reliable change with these sample sizes: the gaps stay within the margins."
+                   + (" Try the World region, where the sample is larger." if f.region != "World" else ""))
+    else:
+        # groupe de contrôle : la même évolution chez les autres devs, pour voir si elle est propre aux profils data
+        notes = []
+        if f.others:
+            ev_oth = evolution(other_devs(2025, f), others).set_index("item")
+        for r in moved.itertuples():
+            note = f"{r.item} ({r.gap:+.1f} pt)"
+            if f.others:
+                o = ev_oth.loc[r.item]
+                note += (f", also among other developers ({o['gap']:+.1f} pt): a general trend"
+                         if o["verdict"] == RELIABLE else ", not among other developers")
+            notes.append(note)
+        st.caption("Reliable change for: " + "; ".join(notes) + ".")
     # n 2025 = répondants à la question, pas tout le groupe
     population(len(before[before[HAVE].notna()]), 2025, who_data)
     population(n_data, 2026, who_data)
+    if f.others:
+        population(len(other_devs(2025, f)[lambda d: d[HAVE].notna()]), 2025, who_others)
+        population(n_oth, 2026, who_others)
     # harmonisation : en 2025 la question s'appelait DatabaseHaveWorkedWith (cf. data/harmonisation.csv)
     st.caption(
         "Harmonisation: in 2025 the question was called `DatabaseHaveWorkedWith`; it is renamed "

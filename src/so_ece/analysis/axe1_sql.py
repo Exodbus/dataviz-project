@@ -9,7 +9,8 @@ Questions du sondage utilisées (2025 et 2026) :
 - DatabasesWantToWorkWith : bases avec lesquelles on veut travailler l'an prochain
 
 Marge d'erreur : règle du cours, 2 × écart-type / √n, appliquée à une part (écart-type √(p(1−p))).
-Un écart est jugé fiable si les deux intervalles (part ± marge) ne se chevauchent pas.
+Un écart est jugé fiable si |a − b| dépasse la marge de la différence, √(ma² + mb²) :
+même test que diff_ci() du socle (compare.py), avec le facteur 2 du cours au lieu de 1,96.
 """
 
 from __future__ import annotations
@@ -48,11 +49,12 @@ def margin(p: float, n: int) -> float:
 
 
 def verdict(p_a: float, n_a: int, p_b: float, n_b: int, citations: int) -> str:
-    """Écart fiable si les intervalles ne se chevauchent pas, et seulement avec assez de citations."""
+    """Écart fiable si |a − b| dépasse la marge de la différence, et seulement avec assez de citations."""
     if citations < MIN_CITATIONS:
         return TOO_FEW
-    # [a − ma, a + ma] et [b − mb, b + mb] disjoints  <=>  |a − b| > ma + mb
-    return RELIABLE if abs(p_a - p_b) > margin(p_a, n_a) + margin(p_b, n_b) else WITHIN
+    # deux échantillons indépendants : les variances s'additionnent, donc marge de a − b = √(ma² + mb²)
+    # (plus juste que « intervalles disjoints », |a − b| > ma + mb, qui rate des écarts réels)
+    return RELIABLE if abs(p_a - p_b) > math.hypot(margin(p_a, n_a), margin(p_b, n_b)) else WITHIN
 
 
 def citations(df: pd.DataFrame, base: str, col: str = HAVE) -> int:
