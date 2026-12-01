@@ -137,35 +137,7 @@ def evolution(before: pd.DataFrame, after: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# --- vues par rôle et par expérience ---
 
-ANALYTICAL_LABEL = "Au moins une base analytique"
-# choix du filtre propre à la page : l'indicateur principal, puis chaque base
-INDICATORS = [ANALYTICAL_LABEL] + TRANSACTIONAL + ANALYTICAL
-
-
-def indicator_share(df: pd.DataFrame, indicator: str) -> tuple[float, int]:
-    """(part en %, n) pour l'indicateur choisi : « au moins une base analytique » ou une base précise."""
-    if indicator == ANALYTICAL_LABEL:
-        return analytical_share(df)
-    return share(df, HAVE, indicator)
-
-
-def by_role(data: pd.DataFrame, indicator: str) -> pd.DataFrame:
-    """Vue « par rôle » : part de l'indicateur dans chaque groupe de rôle, avec sa marge."""
-    rows = []
-    # observed=True : ignore les catégories vides si role_group est catégoriel
-    for role, group in data.groupby("role_group", observed=True):
-        p, n = indicator_share(group, indicator)
-        rows.append({"role": role, "share": p, "margin": margin(p, n), "n": n})
-    return pd.DataFrame(rows).sort_values("share", ascending=False, ignore_index=True)
-
-
-def by_experience(data: pd.DataFrame, others: pd.DataFrame, indicator: str, bands: list[str]) -> pd.DataFrame:
-    """Vue « par expérience » : part de l'indicateur par tranche, chez les profils data/IA et les autres."""
-    rows = []
-    for band in bands:
-        for name, df in [("data/IA", data), ("autres", others)]:
-            p, n = indicator_share(df[df["exp_band"] == band], indicator)
-            rows.append({"band": band, "population": name, "share": p, "margin": margin(p, n), "n": n})
-    return pd.DataFrame(rows)
+def sql_language_share(df: pd.DataFrame) -> tuple[float, int]:
+    """SQL comme langage (question LanguagesHaveWorkedWith) : (part en %, n répondants)."""
+    return share(df, "LanguagesHaveWorkedWith", "SQL")
